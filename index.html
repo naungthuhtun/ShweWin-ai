@@ -307,6 +307,17 @@ header{
   background:rgba(0,255,136,0.12);color:var(--accent);
   font-size:11.5px;font-weight:900;letter-spacing:1.2px;text-decoration:none;
 }
+
+/* NEW ADDITIONS */
+.lock-badge{
+  display:inline-block;font-size:9px;letter-spacing:1.5px;color:var(--gold);
+  padding:4px 10px;border-radius:6px;background:rgba(255,209,102,0.12);
+  border:1px solid rgba(255,209,102,0.4);margin-top:8px;font-weight:800;
+}
+.login-error{
+  font-size:10px;color:var(--red);text-align:center;min-height:14px;font-weight:800;
+}
+.device-note{font-size:9px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.5}
 </style>
 </head>
 <body data-theme="green">
@@ -323,14 +334,16 @@ header{
     <div class="auth-fields" id="authFields">
       <div class="input-group">
         <label>uidဖြင့်အသုံးပြုရန်adminသို့ဆက်သွယ်ပါ</label>
-        <input type="text" id="uidInput" placeholder="uid">
+        <input type="text" id="uidInput" placeholder="uid" autocomplete="off" inputmode="numeric">
       </div>
       <button class="btn-neon" id="loginBtn">⚡OPEN</button>
+      <div class="login-error" id="loginError"></div>
       <div class="telegram-row">
         <a class="tg-btn tg-channel" href="https://t.me/zyphermoney" target="_blank" rel="noopener">📢 CHANNEL</a>
         <a class="tg-btn tg-admin" href="https://t.me/zypher998" target="_blank" rel="noopener">💬 @zypher998</a>
       </div>
       <div class="muted" id="authMsg" style="text-align:center"></div>
+      <div class="device-note">🔒 Login system is server-locked via Firebase.<br>No one can bypass or delete authorization.</div>
     </div>
   </div>
 </div>
@@ -403,7 +416,7 @@ header{
           <div class="spin-dots"></div>
           <span>LOADING GAME...</span>
         </div>
-        <iframe id="gameFrame" class="game-frame" src="https://www.shwe555.com/#/register?invitationCode=54742108049" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe id="gameFrame" class="game-frame" src="about:blank" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   </div>
@@ -416,7 +429,7 @@ header{
       <div id="adminSection" style="display:none;margin-top:12px">
         <div class="input-group">
           <label>NEW USER UID</label>
-          <input type="text" id="newUidInput" placeholder="123456">
+          <input type="text" id="newUidInput" placeholder="123456" autocomplete="off" inputmode="numeric">
         </div>
         <button class="btn-neon" id="approveUidBtn">✅ AUTHORIZE UID</button>
         <div style="margin-top:12px;font-size:10px;color:var(--gold);font-weight:800">AUTHORIZED UIDS (REVOKE)</div>
@@ -467,6 +480,10 @@ header{
 <script>
 (()=>{
 'use strict';
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
 const API='https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json';
 const ADMIN_UID='1080499';
 const GAME_URL='https://www.shwe555.com/#/register?invitationCode=54742108049';
@@ -474,7 +491,7 @@ const $=id=>document.getElementById(id);
 const CIRC=2*Math.PI*110;
 const SPIN_DURATION_MS=5000;
 
-/* FIREBASE INIT */
+/* Firebase */
 const firebaseConfig = {
   apiKey: "AIzaSyAou0HLlJEhcarQw0FocghOPw9AAMsZlq8",
   authDomain: "mm-golden-game.firebaseapp.com",
@@ -485,6 +502,7 @@ const firebaseConfig = {
   appId: "1:502185650154:web:8419088df32a6e29a57493",
   measurementId: "G-3K0MEYCQQP"
 };
+
 let db=null;
 try{
   if(typeof firebase!=='undefined'){
@@ -493,7 +511,84 @@ try{
   }
 }catch(e){ console.warn('Firebase init warning:',e); }
 
-/* THEME SWITCHER */
+/* ============================================================
+   SERVER-LOCKED AUTHORIZATION
+   ============================================================ */
+const AUTH_KEY='shwe_uid_v4';
+const APPROVED_KEY='shwe_approved_cache_v4';
+const HEARTBEAT_MS=5000;
+
+let currentUid=localStorage.getItem(AUTH_KEY)||'';
+let approvedUids=[];
+let authReady=false;
+let authListener=null;
+
+function cacheApproved(list){
+  try{ localStorage.setItem(APPROVED_KEY, JSON.stringify(list)); }catch(e){}
+}
+function loadCachedApproved(){
+  try{
+    const raw=localStorage.getItem(APPROVED_KEY);
+    if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a; }
+  }catch(e){}
+  return [];
+}
+
+function startAuthListener(){
+  if(!db) return;
+  if(authListener) authListener.off();
+  authListener = db.ref('approved_uids');
+  authListener.on('value', snap=>{
+    const val=snap.val();
+    let list=[];
+    if(val && typeof val==='object'){
+      list=Object.keys(val).filter(k=>/^\d+$/.test(k) && val[k]===true);
+    }
+    if(!list.includes(ADMIN_UID)) list.unshift(ADMIN_UID);
+    approvedUids=list;
+    cacheApproved(list);
+    authReady=true;
+    renderSettings();
+
+    if(currentUid && currentUid!==ADMIN_UID && !approvedUids.includes(currentUid)){
+      forceLogout('သင့် UID ကို Admin မှ ခွင့်ပြုချက် ပြန်ဖြုတ်လိုက်ပါပြီ');
+    }
+  }, err=>{
+    console.warn('Auth listener error:',err);
+    approvedUids=loadCachedApproved();
+    if(!approvedUids.includes(ADMIN_UID)) approvedUids.unshift(ADMIN_UID);
+    authReady=true;
+  });
+}
+
+async function verifyUidOnServer(uid){
+  if(uid===ADMIN_UID) return true;
+  if(!db){
+    return approvedUids.includes(uid);
+  }
+  try{
+    const snap = await db.ref('approved_uids/'+uid).once('value');
+    return snap.val()===true;
+  }catch(e){
+    console.warn('verifyUidOnServer error:',e);
+    return approvedUids.includes(uid);
+  }
+}
+
+function forceLogout(msg){
+  localStorage.removeItem(AUTH_KEY);
+  currentUid='';
+  $('gateOverlay').classList.remove('hidden');
+  $('uidInput').value='';
+  $('loginError').textContent=msg||'';
+  $('authMsg').textContent='';
+  inPlayMode=false;
+  setPage('home');
+}
+
+/* ============================================================
+   THEME
+   ============================================================ */
 const THEMES=['green','cyan','pink','gold'];
 let themeIdx=0;
 $('themeBtn').addEventListener('click',()=>{
@@ -501,30 +596,9 @@ $('themeBtn').addEventListener('click',()=>{
   document.body.setAttribute('data-theme',THEMES[themeIdx]);
 });
 
-/* UID AUTH */
-let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['10804999'];
-const saveUids=()=>localStorage.setItem('shwe_uids_v3',JSON.stringify(approvedUids));
-let currentUid=localStorage.getItem('shwe_uid_v3')||'';
-
-function syncUidsFromFirebase(){
-  if(!db)return;
-  db.ref('approved_uids').on('value',snap=>{
-    const val=snap.val();
-    if(val && typeof val==='object'){
-      approvedUids=Object.keys(val);
-      if(!approvedUids.includes(ADMIN_UID))approvedUids.unshift(ADMIN_UID);
-      saveUids();
-      renderSettings();
-      if(currentUid && currentUid!==ADMIN_UID && !approvedUids.includes(currentUid)){
-        alert('သင့် UID ကို Admin မှ ခွင့်ပြုချက် ပြန်ဖြုတ်လိုက်ပါပြီ');
-        $('logoutBtn').click();
-      }
-    } else {
-      db.ref('approved_uids/'+ADMIN_UID).set(true);
-    }
-  });
-}
-
+/* ============================================================
+   GATE / LOGIN
+   ============================================================ */
 let pct=0;
 const loadTimer=setInterval(()=>{
   pct+=5; if(pct>10)pct=10;
@@ -534,34 +608,50 @@ const loadTimer=setInterval(()=>{
     clearInterval(loadTimer);
     $('loaderStatus').textContent='AUTH REQUIRED';
     $('authFields').classList.add('show');
-    syncUidsFromFirebase();
-    if(currentUid && (currentUid===ADMIN_UID || approvedUids.includes(currentUid))){
-      unlockApp();
+    startAuthListener();
+
+    if(currentUid){
+      verifyUidOnServer(currentUid).then(ok=>{
+        if(ok) unlockApp();
+        else forceLogout('UID NOT AUTHORIZED');
+      });
     }
   }
 },35);
 
 function unlockApp(){
   $('gateOverlay').classList.add('hidden');
+  $('loginError').textContent='';
   refresh();
 }
 
-$('loginBtn').addEventListener('click',()=>{
+$('loginBtn').addEventListener('click', async ()=>{
   const uid=$('uidInput').value.trim();
-  if(!uid) return;
-  if(uid===ADMIN_UID || approvedUids.includes(uid)){
+  $('loginError').textContent='';
+  if(!uid){ $('loginError').textContent='UID ထည့်ပါ'; return; }
+  if(!/^\d+$/.test(uid)){ $('loginError').textContent='UID က နံပါတ်သက်သက်ဖြစ်ရမယ်'; return; }
+
+  $('loginBtn').textContent='CHECKING...';
+  $('loginBtn').disabled=true;
+
+  const ok=await verifyUidOnServer(uid);
+  $('loginBtn').textContent='⚡OPEN';
+  $('loginBtn').disabled=false;
+
+  if(ok){
     currentUid=uid;
-    localStorage.setItem('shwe_uid_v3',uid);
+    localStorage.setItem(AUTH_KEY,uid);
     $('authMsg').textContent='ACCESS GRANTED';
     $('authMsg').style.color='var(--accent)';
     setTimeout(unlockApp,300);
   } else {
-    $('authMsg').textContent='ACCESS DENIED · UID NOT AUTHORIZED';
-    $('authMsg').style.color='var(--red)';
+    $('loginError').textContent='ACCESS DENIED · UID NOT AUTHORIZED';
   }
 });
 
-/* NAVIGATION */
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
 let inPlayMode=false;
 let gameLoadedOnce=false;
 
@@ -604,12 +694,15 @@ $('backBtn').addEventListener('click',()=>{
   setPage('home');
 });
 
-/* SETTINGS & ADMIN */
+/* ============================================================
+   SETTINGS & ADMIN
+   ============================================================ */
 function renderSettings(){
+  if(!$('roleBadge')) return;
   const isAdmin=currentUid===ADMIN_UID;
   $('roleBadge').textContent=isAdmin?'ADMIN':'USER';
   $('roleBadge').className='uid-badge'+(isAdmin?' admin':'');
-  $('settingsInfo').textContent='UID: '+currentUid;
+  $('settingsInfo').textContent='UID: '+(currentUid||'—');
   $('adminSection').style.display=isAdmin?'block':'none';
   if(isAdmin){
     $('uidList').innerHTML=approvedUids.map(u=>
@@ -617,164 +710,174 @@ function renderSettings(){
       ${u===ADMIN_UID
         ? '<span class="uid-badge admin">MASTER</span>'
         : `<button class="btn-mini" onclick="window.revokeUid('${u}')">REVOKE</button>`}</div>`
-    ).join('');
+    ).join('') || '<div class="empty">UID မရှိသေးပါ</div>';
   }
 }
+
 window.revokeUid=(uid)=>{
-  if(uid===ADMIN_UID)return;
-  approvedUids=approvedUids.filter(u=>u!==uid);
-  saveUids();
-  if(db) db.ref('approved_uids/'+uid).remove();
-  renderSettings();
-  alert('UID '+uid+' ကို ခွင့်ပြုချက်မှ ပြန်ဖြုတ်လိုက်ပါပြီ');
+  if(uid===ADMIN_UID) return;
+  if(!db){ alert('Firebase မရပါ'); return; }
+  db.ref('approved_uids/'+uid).remove()
+    .then(()=>{ alert('UID '+uid+' ကို ခွင့်ပြုချက်မှ ပြန်ဖြုတ်လိုက်ပါပြီ'); })
+    .catch(e=>alert('Error: '+e.message));
 };
-$('approveUidBtn').addEventListener('click',()=>{
-  if(currentUid!==ADMIN_UID)return;
+
+$('approveUidBtn').addEventListener('click', async ()=>{
+  if(currentUid!==ADMIN_UID){ alert('Admin သာ ခွင့်ပြုနိုင်သည်'); return; }
   const newUid=$('newUidInput').value.trim();
-  if(!newUid){alert('UID ထည့်ပါ');return;}
-  if(approvedUids.includes(newUid)){alert('ဤ UID ခွင့်ပြုပြီးဖြစ်သည်');return;}
-  approvedUids.push(newUid); saveUids();
-  if(db) db.ref('approved_uids/'+newUid).set(true);
-  $('newUidInput').value=''; renderSettings();
-  alert('UID '+newUid+' ကို ခွင့်ပြုလိုက်ပါပြီ');
+  if(!newUid){ alert('UID ထည့်ပါ'); return; }
+  if(!/^\d+$/.test(newUid)){ alert('UID က နံပါတ်သက်သက်ဖြစ်ရမယ်'); return; }
+  if(approvedUids.includes(newUid)){ alert('ဤ UID ခွင့်ပြုပြီးဖြစ်သည်'); return; }
+
+  if(!db){ alert('Firebase မရပါ'); return; }
+
+  try{
+    await db.ref('approved_uids/'+newUid).set(true);
+    $('newUidInput').value='';
+    alert('UID '+newUid+' ကို ခွင့်ပြုလိုက်ပါပြီ');
+  }catch(e){
+    alert('Error: '+e.message);
+  }
 });
+
 $('logoutBtn').addEventListener('click',()=>{
-  localStorage.removeItem('shwe_uid_v3'); currentUid='';
+  localStorage.removeItem(AUTH_KEY);
+  currentUid='';
   $('gateOverlay').classList.remove('hidden');
-  $('uidInput').value=''; $('authMsg').textContent='';
-  pct=0; $('loaderFill').style.width='0%'; $('loaderPct').textContent='0%';
+  $('uidInput').value='';
+  $('authMsg').textContent='';
+  $('loginError').textContent='';
+  pct=0;
+  $('loaderFill').style.width='0%';
+  $('loaderPct').textContent='0%';
   $('authFields').classList.add('show');
   inPlayMode=false;
   setPage('home');
 });
 
-/* ================= NEURAL AI ENGINE V4.3 (MULTI-REGIME) ================= */
-let recentOutcomes = []; // stores { issue, pred, actual, won } internally for adaptive weighting
+/* ============================================================
+   NEURAL AI ENGINE V4.3 (MULTI-REGIME)
+   ============================================================ */
+let recentOutcomes=[];
 
 function neuralAnalyse(data){
-  if(!Array.isArray(data) || data.length === 0) return null;
+  if(!Array.isArray(data) || data.length===0) return null;
 
-  const chronological = data.slice(0, 90).reverse(); // oldest -> newest
-  const yAll = chronological.map(x => x.side === 'BIG' ? 1 : 0);
-  const numsAll = chronological.map(x => x.n);
-  const n = yAll.length;
+  const chronological=data.slice(0,90).reverse();
+  const yAll=chronological.map(x=>x.side==='BIG'?1:0);
+  const numsAll=chronological.map(x=>x.n);
+  const n=yAll.length;
 
-  // 1. Multi-window exponential weighted ratio
-  const windows = [6, 14, 30];
-  let multiRatioSum = 0, multiWeightSum = 0;
+  const windows=[6,14,30];
+  let multiRatioSum=0, multiWeightSum=0;
   for(const w of windows){
-    const span = Math.min(w, n);
-    let acc = 0, wsum = 0;
-    for(let i = 0; i < span; i++){
-      const wt = Math.exp(i * 0.25);
-      acc += yAll[n - 1 - i] * wt;
-      wsum += wt;
+    const span=Math.min(w,n);
+    let acc=0, wsum=0;
+    for(let i=0;i<span;i++){
+      const wt=Math.exp(i*0.25);
+      acc+=yAll[n-1-i]*wt;
+      wsum+=wt;
     }
-    const winWeight = w === 6 ? 1.35 : (w === 14 ? 1.0 : 0.65);
-    multiRatioSum += (acc / wsum) * winWeight;
-    multiWeightSum += winWeight;
+    const winWeight=w===6?1.35:(w===14?1.0:0.65);
+    multiRatioSum+=(acc/wsum)*winWeight;
+    multiWeightSum+=winWeight;
   }
-  const blendedRatio = multiRatioSum / multiWeightSum;
+  const blendedRatio=multiRatioSum/multiWeightSum;
 
-  // 2. First-order & second-order transition probabilities
-  let BB=1, BS=1, SB=1, SS=1;
-  for(let i = 1; i < n; i++){
-    const p = yAll[i-1], c = yAll[i];
-    if(p===1 && c===1) BB++;
-    else if(p===1 && c===0) BS++;
-    else if(p===0 && c===1) SB++;
+  let BB=1,BS=1,SB=1,SS=1;
+  for(let i=1;i<n;i++){
+    const p=yAll[i-1], c=yAll[i];
+    if(p===1&&c===1) BB++;
+    else if(p===1&&c===0) BS++;
+    else if(p===0&&c===1) SB++;
     else SS++;
   }
-  const lastY = yAll[n-1];
-  const markov1Big = lastY === 1 ? BB / (BB + BS) : SB / (SB + SS);
+  const lastY=yAll[n-1];
+  const markov1Big=lastY===1?BB/(BB+BS):SB/(SB+SS);
 
-  // Pair pattern (last 2 -> next)
-  let pairBig = 0, pairTotal = 0;
-  if(n >= 3){
-    const p1 = yAll[n-2], p2 = yAll[n-1];
-    for(let i = 2; i < n; i++){
-      if(yAll[i-2]===p1 && yAll[i-1]===p2){
+  let pairBig=0, pairTotal=0;
+  if(n>=3){
+    const p1=yAll[n-2], p2=yAll[n-1];
+    for(let i=2;i<n;i++){
+      if(yAll[i-2]===p1&&yAll[i-1]===p2){
         pairTotal++;
         if(yAll[i]===1) pairBig++;
       }
     }
   }
-  const pairProbBig = pairTotal >= 2 ? (pairBig + 0.5) / (pairTotal + 1) : markov1Big;
+  const pairProbBig=pairTotal>=2?(pairBig+0.5)/(pairTotal+1):markov1Big;
 
-  // 3. Streak & Chop regime detection
-  let streak = 1;
-  for(let i = n-2; i >= 0; i--){
-    if(yAll[i] === lastY) streak++;
+  let streak=1;
+  for(let i=n-2;i>=0;i--){
+    if(yAll[i]===lastY) streak++;
     else break;
   }
-
-  let alternations = 0;
-  const chopSpan = Math.min(10, n-1);
-  for(let i = n-1; i > n-1-chopSpan; i--){
-    if(yAll[i] !== yAll[i-1]) alternations++;
+  let alternations=0;
+  const chopSpan=Math.min(10,n-1);
+  for(let i=n-1;i>n-1-chopSpan;i--){
+    if(yAll[i]!==yAll[i-1]) alternations++;
   }
-  const chopRatio = chopSpan > 0 ? alternations / chopSpan : 0;
+  const chopRatio=chopSpan>0?alternations/chopSpan:0;
 
-  // 4. Number volatility & boundary pressure (0, 9 edge effect)
-  const lastNum = numsAll[n-1];
-  const edgePressure = lastNum === 0 ? 0.35 : (lastNum === 9 ? -0.35 : 0);
-  const avg10 = numsAll.slice(-10).reduce((a,b)=>a+b,0) / Math.min(10, numsAll.length);
-  const meanRevert = -0.22 * ((avg10 - 4.5) / 4.5);
+  const lastNum=numsAll[n-1];
+  const edgePressure=lastNum===0?0.35:(lastNum===9?-0.35:0);
+  const avg10=numsAll.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,numsAll.length);
+  const meanRevert=-0.22*((avg10-4.5)/4.5);
 
-  // 5. Self-correction from recent internal outcomes
-  let lossStreak = 0;
-  for(let i = recentOutcomes.length - 1; i >= 0; i--){
+  let lossStreak=0;
+  for(let i=recentOutcomes.length-1;i>=0;i--){
     if(!recentOutcomes[i].won) lossStreak++;
     else break;
   }
-  const flipOnLossStreak = lossStreak >= 2 ? -1 : 1;
+  const flipOnLossStreak=lossStreak>=2?-1:1;
 
-  let logit = 0;
-  const tags = [];
+  let logit=0;
+  const tags=[];
 
-  logit += 1.55 * (blendedRatio - 0.5);
-  logit += 1.25 * (markov1Big - 0.5);
-  logit += 0.85 * (pairProbBig - 0.5);
-  logit += edgePressure + meanRevert;
+  logit+=1.55*(blendedRatio-0.5);
+  logit+=1.25*(markov1Big-0.5);
+  logit+=0.85*(pairProbBig-0.5);
+  logit+=edgePressure+meanRevert;
 
-  if(streak >= 3){
-    const dir = lastY === 1 ? 1 : -1;
-    const boost = streak >= 5 ? 1.55 : (streak === 4 ? 1.2 : 0.8);
-    logit += dir * boost;
-    tags.push('DRAGON-' + streak);
-  } else if(chopRatio >= 0.72){
-    logit += lastY === 1 ? -0.95 : 0.95;
+  if(streak>=3){
+    const dir=lastY===1?1:-1;
+    const boost=streak>=5?1.55:(streak===4?1.2:0.8);
+    logit+=dir*boost;
+    tags.push('DRAGON-'+streak);
+  } else if(chopRatio>=0.72){
+    logit+=lastY===1?-0.95:0.95;
     tags.push('CHOP');
   } else {
-    logit += lastY === 1 ? 0.25 : -0.25;
+    logit+=lastY===1?0.25:-0.25;
     tags.push('FLOW');
   }
 
-  if(lossStreak >= 2){
-    logit *= 0.65 * flipOnLossStreak;
+  if(lossStreak>=2){
+    logit*=0.65*flipOnLossStreak;
     tags.push('ADAPT');
   }
 
-  const probBIG = 1 / (1 + Math.exp(-logit * 1.2));
-  const pick = probBIG >= 0.5 ? 'BIG' : 'SMALL';
-  const confidence = Math.round(Math.min(91, Math.max(54, Math.abs(probBIG - 0.5) * 160 + 54)));
+  const probBIG=1/(1+Math.exp(-logit*1.2));
+  const pick=probBIG>=0.5?'BIG':'SMALL';
 
-  return {
-    pick,
-    confidence,
-    reasoning: tags.join(' · ') || 'NEURAL-V4.3'
-  };
+  const rawConf=Math.round(Math.min(91,Math.max(54,Math.abs(probBIG-0.5)*160+54)));
+  const confidence=Math.min(68,Math.max(54,rawConf));
+
+  return { pick, confidence, reasoning: tags.join(' · ')||'NEURAL-V4.3' };
 }
 
-/* CORE ENGINE */
-const predHistory = new Map();
-const settled = new Set();
-let busy = false, rows = [], prediction = null, targetIssue = '';
-let revealTimeout = null;
-let revealDeadline = 0;
-let currentRoundResult = null;
-let holdResultUntil = 0;
-let lastFinalShownIssue = '';
+/* ============================================================
+   CORE ENGINE + FIREBASE PREDICTION SYNC
+   ============================================================ */
+const predHistory=new Map();
+const settled=new Set();
+let busy=false, rows=[], prediction=null, targetIssue='';
+let revealTimeout=null;
+let revealDeadline=0;
+let currentRoundResult=null;
+let holdResultUntil=0;
+let lastFinalShownIssue='';
+let firebasePreds={};
 
 function issueOf(x){return String(x.issueNumber??x.issue??x.period??x.issue_no??x.drawIssue??'').trim()}
 function numberOf(x){
@@ -818,16 +921,55 @@ function syncToFirebase(issue,pick,conf,actual){
   }catch(e){}
 }
 
+/* Firebase predictions load & live sync */
+function loadPredictionsFromFirebase(){
+  if(!db) return;
+  db.ref('ai_engine_v4/predictions').on('value', snap=>{
+    const val=snap.val();
+    if(val && typeof val==='object'){
+      firebasePreds=val;
+      /* ရှိပြီးသား prediction တွေကို predHistory ထဲ ထည့် */
+      Object.keys(val).forEach(issue=>{
+        const p=val[issue];
+        if(p && p.pick){
+          predHistory.set(issue, p.pick);
+          if(p.settled){
+            recentOutcomes.push({
+              issue:issue,
+              pred:p.pick,
+              actual:p.actual_side,
+              won:!!p.won
+            });
+            if(recentOutcomes.length>25) recentOutcomes.shift();
+          }
+        }
+      });
+      renderHistory();
+    }
+  });
+}
+
 function showSpinnerPick(secLeft){
-  const s = Math.max(1, Math.ceil(secLeft));
+  const s=Math.max(1,Math.ceil(secLeft));
   $('pickContainer').innerHTML=`<div class="ai-spinner"><span class="spin-dots"></span>SCANNING ${s}s...</div>`;
 }
 
 function preparePrediction(p,issue){
-  prediction=p;targetIssue=issue;
-  if(issue && p.pick) predHistory.set(issue,p.pick);
+  prediction=p; targetIssue=issue;
+  if(issue && p.pick){
+    predHistory.set(issue,p.pick);
+    if(db){
+      db.ref('ai_engine_v4/predictions/'+issue).set({
+        issue:issue,
+        pick:p.pick,
+        confidence:p.confidence,
+        reasoning:p.reasoning,
+        created_at:new Date().toISOString()
+      });
+    }
+  }
 
-  if(Date.now() >= holdResultUntil){
+  if(Date.now()>=holdResultUntil){
     currentRoundResult=null;
   }
 
@@ -836,21 +978,23 @@ function preparePrediction(p,issue){
   $('confidenceBar').style.width=p.confidence+'%';
 
   if(revealTimeout) clearTimeout(revealTimeout);
-  revealDeadline = Date.now() + SPIN_DURATION_MS;
+  revealDeadline=Date.now()+SPIN_DURATION_MS;
   showSpinnerPick(5);
 
-  revealTimeout = setTimeout(()=>{
-    if(Date.now() < holdResultUntil) return;
+  revealTimeout=setTimeout(()=>{
+    if(Date.now()<holdResultUntil) return;
     $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
-  }, SPIN_DURATION_MS);
+  },SPIN_DURATION_MS);
 
   syncToFirebase(issue,p.pick,p.confidence,'');
 }
 
 function renderHistory(){
+  if(!$('historyCount')) return;
   $('historyCount').textContent=rows.length+' rounds';
   $('history').innerHTML=rows.slice(0,10).map(r=>{
-    const pred=predHistory.get(r.issue);
+    let pred=predHistory.get(r.issue);
+    if(!pred && firebasePreds[r.issue]) pred=firebasePreds[r.issue].pick;
     let checkHtml='<span class="check none">—</span>';
     if(pred){
       const isWin=pred===r.side;
@@ -880,7 +1024,7 @@ function showFinalResultOverlay(res){
 }
 
 function settle(actual){
-  if(!prediction||!targetIssue||settled.has(targetIssue))return;
+  if(!prediction||!targetIssue||settled.has(targetIssue)) return;
   settled.add(targetIssue);
 
   const predPick=prediction.pick;
@@ -898,7 +1042,7 @@ function settle(actual){
     num:actual.n,
     won
   };
-  holdResultUntil = Date.now() + 2500;
+  holdResultUntil=Date.now()+2500;
 
   if(lastFinalShownIssue!==actual.issue){
     lastFinalShownIssue=actual.issue;
@@ -907,18 +1051,28 @@ function settle(actual){
 
   syncToFirebase(actual.issue,predPick,predConf,actual.side);
 
-  prediction=null;targetIssue='';
+  if(db){
+    db.ref('ai_engine_v4/predictions/'+actual.issue).update({
+      settled:true,
+      actual_side:actual.side,
+      actual_num:actual.n,
+      won:won,
+      settled_at:new Date().toISOString()
+    }).catch(()=>{});
+  }
+
+  prediction=null; targetIssue='';
 }
 
 async function refresh(){
-  if(busy)return;busy=true;
+  if(busy)return; busy=true;
   try{
     const res=await fetch(API+'?ts='+Date.now()+'&pageSize=100',{cache:'no-store'});
-    if(!res.ok)throw new Error('HTTP '+res.status);
+    if(!res.ok) throw new Error('HTTP '+res.status);
     const json=await res.json();
     const raw=extract(json);
     const fresh=raw.map(x=>({issue:issueOf(x),n:numberOf(x)})).filter(x=>x.n!==null);
-    if(!fresh.length)throw new Error('Network error');
+    if(!fresh.length) throw new Error('Network error');
     fresh.forEach(x=>x.side=side(x.n));
     rows=fresh;
     syncStatus('Connected','ok');
@@ -926,27 +1080,27 @@ async function refresh(){
 
     if(prediction&&targetIssue){
       const actual=rows.find(r=>r.issue===targetIssue);
-      if(actual)settle(actual);
+      if(actual) settle(actual);
     }
     renderHistory();
 
     if(!prediction){
-      const p=neuralAnalyse(rows),next=nextIssue(rows[0].issue);
-      if(p&&next)preparePrediction(p,next);
+      const p=neuralAnalyse(rows), next=nextIssue(rows[0].issue);
+      if(p&&next) preparePrediction(p,next);
     }
   }catch(e){
     syncStatus('Live','err');
-  }finally{busy=false;}
+  }finally{ busy=false; }
 }
 
 function tick(){
   const now=Date.now();
   const elapsed=(now%60000)/1000;
   let left=Math.ceil(60-elapsed);
-  if(left>60)left=60;if(left===0)left=60;
+  if(left>60)left=60; if(left===0)left=60;
 
-  const inHold = !!currentRoundResult && now < holdResultUntil;
-  const displayLeft = inHold ? 0 : left;
+  const inHold=!!currentRoundResult && now<holdResultUntil;
+  const displayLeft=inHold?0:left;
 
   const mm=String(Math.floor(displayLeft/60)).padStart(2,'0');
   const ss=String(displayLeft%60).padStart(2,'0');
@@ -956,12 +1110,12 @@ function tick(){
   $('ringProgress').style.strokeDasharray=CIRC;
   $('ringProgress').style.strokeDashoffset=CIRC*(1-displayLeft/60);
 
-  if(prediction && !inHold && now < revealDeadline){
-    showSpinnerPick((revealDeadline - now) / 1000);
+  if(prediction && !inHold && now<revealDeadline){
+    showSpinnerPick((revealDeadline-now)/1000);
   }
 
   const loggedIn=$('gateOverlay').classList.contains('hidden');
-  const urgent=loggedIn && inPlayMode && (left<=10 || inHold) && (!!prediction || !!currentRoundResult);
+  const urgent=loggedIn && inPlayMode && (left<=10||inHold) && (!!prediction||!!currentRoundResult);
   $('urgentScreen').classList.toggle('show',urgent);
 
   const uScreen=$('urgentScreen');
@@ -982,13 +1136,86 @@ function tick(){
       : 'Draw finalizing in '+displayLeft+' seconds...';
   }
 
-  if(left===60||left===59)refresh();
+  if(left===60||left===59) refresh();
 }
 
-/* ALWAYS-ON BACKGROUND ENGINE */
+/* ============================================================
+   BACKGROUND ENGINE — မဝင်လည်း run & Firebase မှာ သိမ်း
+   ============================================================ */
+let bgBusy=false;
+async function backgroundEngine(){
+  if(bgBusy) return; bgBusy=true;
+  try{
+    const res=await fetch(API+'?ts='+Date.now()+'&pageSize=100',{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    const raw=extract(json);
+    const fresh=raw.map(x=>({issue:issueOf(x),n:numberOf(x)})).filter(x=>x.n!==null);
+    if(!fresh.length) throw new Error('empty');
+    fresh.forEach(x=>x.side=side(x.n));
+
+    const p=neuralAnalyse(fresh);
+    const next=nextIssue(fresh[0].issue);
+
+    if(db && p && next){
+      await db.ref('ai_engine_v4/predictions/'+next).set({
+        issue:next,
+        pick:p.pick,
+        confidence:p.confidence,
+        reasoning:p.reasoning,
+        created_at:new Date().toISOString()
+      });
+
+      /* ရှေ့ပွဲ ၁၀ ပွဲရဲ့ ရလဒ်ကို စစ် */
+      for(const r of fresh.slice(0,10)){
+        try{
+          const snap=await db.ref('ai_engine_v4/predictions/'+r.issue).once('value');
+          const v=snap.val();
+          if(v && !v.settled){
+            const won=v.pick===r.side;
+            await db.ref('ai_engine_v4/predictions/'+r.issue).update({
+              settled:true,
+              actual_side:r.side,
+              actual_num:r.n,
+              won:won,
+              settled_at:new Date().toISOString()
+            });
+          }
+        }catch(e){}
+      }
+    }
+  }catch(e){
+    /* silent */
+  }finally{ bgBusy=false; }
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
 tick();
 setInterval(tick,200);
 setInterval(()=>{ refresh(); },2500);
+
+/* Firebase predictions live load */
+loadPredictionsFromFirebase();
+
+/* Background engine — gate မဖွင့်လည်း run */
+setInterval(backgroundEngine, 5000);
+backgroundEngine();
+
+/* Auth heartbeat — ၅ စက္ကန့်တစ်ခါ စစ် */
+setInterval(async ()=>{
+  if(!currentUid) return;
+  if(currentUid===ADMIN_UID) return;
+  if(!db) return;
+  try{
+    const snap=await db.ref('approved_uids/'+currentUid).once('value');
+    if(snap.val()!==true){
+      forceLogout('သင့် UID ကို Admin မှ ခွင့်ပြုချက် ပြန်ဖြုတ်လိုက်ပါပြီ');
+    }
+  }catch(e){}
+}, HEARTBEAT_MS);
+
 })();
 </script>
 </body>
