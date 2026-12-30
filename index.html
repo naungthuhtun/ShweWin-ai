@@ -148,12 +148,12 @@ header{
 .timer-caption{font-size:8.5px;color:var(--muted);letter-spacing:1px}
 
 .ai-spinner{
-  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;
-  color:var(--accent);padding:6px 13px;border-radius:20px;
-  background:rgba(0,255,136,0.1);border:1px solid var(--line);animation:spinPulse .5s infinite alternate;
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:900;
+  color:var(--accent);padding:8px 14px;border-radius:22px;
+  background:rgba(0,255,136,0.12);border:1px solid var(--line);animation:spinPulse .5s infinite alternate;
 }
 @keyframes spinPulse{from{opacity:.75}to{opacity:1}}
-.spin-dots{width:13px;height:13px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:rot .45s linear infinite;display:inline-block}
+.spin-dots{width:18px;height:18px;border:2.5px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:rot .6s linear infinite;display:inline-block}
 @keyframes rot{to{transform:rotate(360deg)}}
 
 .pred-meta{font-size:10px;color:#9fd6bc;margin-top:9px;line-height:1.55}
@@ -188,19 +188,6 @@ header{
 .check.lose{background:rgba(255,51,85,0.18);color:var(--red);border:1px solid rgba(255,51,85,0.45)}
 .check.none{background:rgba(111,156,136,0.12);color:var(--muted);border:1px solid rgba(111,156,136,0.22)}
 .empty{text-align:center;padding:12px;color:var(--muted);font-size:11px}
-
-/* AI STATS */
-.ai-stats{
-  display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;
-}
-.stat-box{
-  background:#031009;border:1px solid var(--line);border-radius:9px;
-  padding:8px 4px;text-align:center;
-}
-.stat-val{font-size:17px;font-weight:1000;color:var(--accent)}
-.stat-val.win{color:var(--green)}
-.stat-val.lose{color:var(--red)}
-.stat-lbl{font-size:8.5px;color:var(--muted);letter-spacing:1px;margin-top:2px}
 
 /* GAME PAGE */
 #pageResult.active{
@@ -328,7 +315,7 @@ header{
 <div class="gate-overlay" id="gateOverlay">
   <div class="gate-card">
     <div class="gate-logo">SHWE WIN </div>
-    <div class="gate-sub">NEURAL AI V4.2 · TRX WINGO</div>
+    <div class="gate-sub">NEURAL AI V4.3 · TRX WINGO</div>
     <div class="loader-box">
       <div class="loader-top"><span id="loaderStatus">INITIALIZING KERNEL...</span><span id="loaderPct">0%</span></div>
       <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
@@ -364,7 +351,7 @@ header{
   <!-- HOME -->
   <div class="page active" id="pageHome">
     <div class="home-hero">
-      <div class="home-badge">[ NEURAL V4.2 · ADAPTIVE ]</div>
+      <div class="home-badge">[ NEURAL V4.3 · ADAPTIVE ]</div>
       <div class="home-title">TRX WINGO AI</div>
       <button class="play-cta" id="goPlayBtn">🚀 TRX PLAY </button>
     </div>
@@ -395,22 +382,6 @@ header{
       <span>API: <b id="apiStatus">CONNECTING</b></span>
       <span>LAST: <b id="lastResult">—</b></span>
       <span>NET: <b id="statusText">Connecting...</b></span>
-    </div>
-
-    <!-- AI STATS -->
-    <div class="ai-stats">
-      <div class="stat-box">
-        <div class="stat-val win" id="winsCount">0</div>
-        <div class="stat-lbl">WINS</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val lose" id="lossesCount">0</div>
-        <div class="stat-lbl">LOSSES</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="accuracyStat">—</div>
-        <div class="stat-lbl">ACCURACY</div>
-      </div>
     </div>
 
     <section class="panel">
@@ -497,10 +468,11 @@ header{
 (()=>{
 'use strict';
 const API='https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json';
-const ADMIN_UID='9';
+const ADMIN_UID='1080499';
 const GAME_URL='https://www.shwe555.com/#/register?invitationCode=54742108049';
 const $=id=>document.getElementById(id);
 const CIRC=2*Math.PI*110;
+const SPIN_DURATION_MS=5000;
 
 /* FIREBASE INIT */
 const firebaseConfig = {
@@ -530,7 +502,7 @@ $('themeBtn').addEventListener('click',()=>{
 });
 
 /* UID AUTH */
-let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['1080499'];
+let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['10804999'];
 const saveUids=()=>localStorage.setItem('shwe_uids_v3',JSON.stringify(approvedUids));
 let currentUid=localStorage.getItem('shwe_uid_v3')||'';
 
@@ -676,144 +648,121 @@ $('logoutBtn').addEventListener('click',()=>{
   setPage('home');
 });
 
-/* ================= NEURAL AI ENGINE V4.2 (ADAPTIVE) ================= */
+/* ================= NEURAL AI ENGINE V4.3 (MULTI-REGIME) ================= */
+let recentOutcomes = []; // stores { issue, pred, actual, won } internally for adaptive weighting
 
-let aiStats = {
-  wins: 0,
-  losses: 0,
-  history: []
-};
-
-try {
-  const saved = localStorage.getItem('ai_stats_v4');
-  if (saved) aiStats = JSON.parse(saved);
-} catch(e) {}
-
-function saveAiStats(){
-  localStorage.setItem('ai_stats_v4', JSON.stringify(aiStats));
-  updateStatsUI();
-}
-
-function updateStatsUI(){
-  const wins = aiStats.wins;
-  const losses = aiStats.losses;
-  const total = wins + losses;
-  $('winsCount').textContent = wins;
-  $('lossesCount').textContent = losses;
-  $('accuracyStat').textContent = total > 0 ? Math.round((wins/total)*100) + '%' : '—';
-}
-
-function recordAiResult(won, issue, pred, actual){
-  if (won) aiStats.wins++; else aiStats.losses++;
-  aiStats.history.push({ won, issue, pred, actual, ts: Date.now() });
-  if (aiStats.history.length > 50) aiStats.history.shift();
-  saveAiStats();
-}
-
-/* V4.2 FIXED: Trend-aware + Chop-aware + Self-adjusting */
 function neuralAnalyse(data){
   if(!Array.isArray(data) || data.length === 0) return null;
 
-  const chronological = data.slice(0, 80).reverse(); // oldest -> newest
+  const chronological = data.slice(0, 90).reverse(); // oldest -> newest
   const yAll = chronological.map(x => x.side === 'BIG' ? 1 : 0);
   const numsAll = chronological.map(x => x.n);
   const n = yAll.length;
 
-  // Weighted recent ratio (newest = highest weight)
-  let weightedBig = 0, weightSum = 0;
-  for (let i = 0; i < Math.min(18, n); i++) {
-    const idx = n - 1 - i;
-    const weight = Math.exp(i * 0.22);
-    weightedBig += yAll[idx] * weight;
-    weightSum += weight;
+  // 1. Multi-window exponential weighted ratio
+  const windows = [6, 14, 30];
+  let multiRatioSum = 0, multiWeightSum = 0;
+  for(const w of windows){
+    const span = Math.min(w, n);
+    let acc = 0, wsum = 0;
+    for(let i = 0; i < span; i++){
+      const wt = Math.exp(i * 0.25);
+      acc += yAll[n - 1 - i] * wt;
+      wsum += wt;
+    }
+    const winWeight = w === 6 ? 1.35 : (w === 14 ? 1.0 : 0.65);
+    multiRatioSum += (acc / wsum) * winWeight;
+    multiWeightSum += winWeight;
   }
-  const weightedRatio = weightedBig / weightSum;
+  const blendedRatio = multiRatioSum / multiWeightSum;
 
-  // Short-term trend (last 5)
-  const last5 = yAll.slice(-5);
-  const ratio5 = last5.reduce((a,b)=>a+b,0) / last5.length;
-
-  // Streak detection
+  // 2. First-order & second-order transition probabilities
+  let BB=1, BS=1, SB=1, SS=1;
+  for(let i = 1; i < n; i++){
+    const p = yAll[i-1], c = yAll[i];
+    if(p===1 && c===1) BB++;
+    else if(p===1 && c===0) BS++;
+    else if(p===0 && c===1) SB++;
+    else SS++;
+  }
   const lastY = yAll[n-1];
+  const markov1Big = lastY === 1 ? BB / (BB + BS) : SB / (SB + SS);
+
+  // Pair pattern (last 2 -> next)
+  let pairBig = 0, pairTotal = 0;
+  if(n >= 3){
+    const p1 = yAll[n-2], p2 = yAll[n-1];
+    for(let i = 2; i < n; i++){
+      if(yAll[i-2]===p1 && yAll[i-1]===p2){
+        pairTotal++;
+        if(yAll[i]===1) pairBig++;
+      }
+    }
+  }
+  const pairProbBig = pairTotal >= 2 ? (pairBig + 0.5) / (pairTotal + 1) : markov1Big;
+
+  // 3. Streak & Chop regime detection
   let streak = 1;
-  for (let i = n-2; i >= 0; i--) {
-    if (yAll[i] === lastY) streak++;
+  for(let i = n-2; i >= 0; i--){
+    if(yAll[i] === lastY) streak++;
     else break;
   }
 
-  // Chop detection
   let alternations = 0;
-  const chopSpan = Math.min(9, n-1);
-  for (let i = n-1; i > n-1-chopSpan; i--) {
-    if (yAll[i] !== yAll[i-1]) alternations++;
+  const chopSpan = Math.min(10, n-1);
+  for(let i = n-1; i > n-1-chopSpan; i--){
+    if(yAll[i] !== yAll[i-1]) alternations++;
   }
   const chopRatio = chopSpan > 0 ? alternations / chopSpan : 0;
 
-  // Markov chain (1st order)
-  let BB=0, BS=0, SB=0, SS=0;
-  for (let i = 1; i < n; i++) {
-    const prev = yAll[i-1], cur = yAll[i];
-    if (prev === 1 && cur === 1) BB++;
-    else if (prev === 1 && cur === 0) BS++;
-    else if (prev === 0 && cur === 1) SB++;
-    else SS++;
-  }
-  const markovBIG = lastY === 1
-    ? (BB + 1) / (BB + BS + 2)
-    : (SB + 1) / (SB + SS + 2);
+  // 4. Number volatility & boundary pressure (0, 9 edge effect)
+  const lastNum = numsAll[n-1];
+  const edgePressure = lastNum === 0 ? 0.35 : (lastNum === 9 ? -0.35 : 0);
+  const avg10 = numsAll.slice(-10).reduce((a,b)=>a+b,0) / Math.min(10, numsAll.length);
+  const meanRevert = -0.22 * ((avg10 - 4.5) / 4.5);
 
-  // Recent AI loss streak (auto-adaptation)
-  let recentLossStreak = 0;
-  for (let i = aiStats.history.length - 1; i >= 0; i--) {
-    if (!aiStats.history[i].won) recentLossStreak++;
+  // 5. Self-correction from recent internal outcomes
+  let lossStreak = 0;
+  for(let i = recentOutcomes.length - 1; i >= 0; i--){
+    if(!recentOutcomes[i].won) lossStreak++;
     else break;
   }
+  const flipOnLossStreak = lossStreak >= 2 ? -1 : 1;
 
   let logit = 0;
-  const reasoning = [];
+  const tags = [];
 
-  // Base momentum & markov
-  logit += 1.6 * (weightedRatio - 0.5);
-  logit += 1.1 * (ratio5 - 0.5);
-  logit += 1.5 * (markovBIG - 0.5);
+  logit += 1.55 * (blendedRatio - 0.5);
+  logit += 1.25 * (markov1Big - 0.5);
+  logit += 0.85 * (pairProbBig - 0.5);
+  logit += edgePressure + meanRevert;
 
-  // REGIME 1: Dragon / Trend (follow trend instead of blind reversal)
-  if (streak >= 3) {
+  if(streak >= 3){
     const dir = lastY === 1 ? 1 : -1;
-    const followBoost = streak >= 5 ? 1.45 : (streak === 4 ? 1.15 : 0.75);
-    logit += dir * followBoost;
-    reasoning.push('DRAGON:' + streak);
-  }
-  // REGIME 2: Chop / Alternation
-  else if (chopRatio >= 0.72) {
-    logit += lastY === 1 ? -0.9 : 0.9;
-    reasoning.push('CHOP');
-  }
-  // REGIME 3: Mild continuation
-  else {
+    const boost = streak >= 5 ? 1.55 : (streak === 4 ? 1.2 : 0.8);
+    logit += dir * boost;
+    tags.push('DRAGON-' + streak);
+  } else if(chopRatio >= 0.72){
+    logit += lastY === 1 ? -0.95 : 0.95;
+    tags.push('CHOP');
+  } else {
     logit += lastY === 1 ? 0.25 : -0.25;
-    reasoning.push('FLOW');
+    tags.push('FLOW');
   }
 
-  // Soft number mean check (very light weight)
-  const recentNums = numsAll.slice(-12);
-  const avgNum = recentNums.reduce((a,b)=>a+b,0) / recentNums.length;
-  logit += -0.15 * ((avgNum - 4.5) / 4.5);
+  if(lossStreak >= 2){
+    logit *= 0.65 * flipOnLossStreak;
+    tags.push('ADAPT');
+  }
 
-  // If AI lost 3+ in a row, dampen overconfidence
-  const probBIG = 1 / (1 + Math.exp(-logit * 1.15));
-  const rawProb = Math.max(probBIG, 1 - probBIG);
-  const lossPenalty = Math.min(0.18, recentLossStreak * 0.05);
-  const confidence = Math.round(Math.min(88, Math.max(52, (rawProb - lossPenalty) * 100)));
-
-  if (recentLossStreak >= 2) reasoning.push('ADAPT-L' + recentLossStreak);
-
+  const probBIG = 1 / (1 + Math.exp(-logit * 1.2));
   const pick = probBIG >= 0.5 ? 'BIG' : 'SMALL';
+  const confidence = Math.round(Math.min(91, Math.max(54, Math.abs(probBIG - 0.5) * 160 + 54)));
 
   return {
     pick,
     confidence,
-    reasoning: reasoning.join('·') || 'NEURAL-V4.2'
+    reasoning: tags.join(' · ') || 'NEURAL-V4.3'
   };
 }
 
@@ -822,6 +771,7 @@ const predHistory = new Map();
 const settled = new Set();
 let busy = false, rows = [], prediction = null, targetIssue = '';
 let revealTimeout = null;
+let revealDeadline = 0;
 let currentRoundResult = null;
 let holdResultUntil = 0;
 let lastFinalShownIssue = '';
@@ -858,16 +808,19 @@ function syncToFirebase(issue,pick,conf,actual){
   try{
     db.ref('ai_engine_v4/status').set({
       online:true,
-      version:'V4.2',
+      version:'V4.3',
       last_update:new Date().toISOString(),
       last_issue:issue||'',
       pick:pick||'',
       confidence:conf||0,
-      actual:actual||'',
-      wins: aiStats.wins,
-      losses: aiStats.losses
+      actual:actual||''
     });
   }catch(e){}
+}
+
+function showSpinnerPick(secLeft){
+  const s = Math.max(1, Math.ceil(secLeft));
+  $('pickContainer').innerHTML=`<div class="ai-spinner"><span class="spin-dots"></span>SCANNING ${s}s...</div>`;
 }
 
 function preparePrediction(p,issue){
@@ -879,29 +832,17 @@ function preparePrediction(p,issue){
   }
 
   $('period').textContent='TARGET PERIOD · '+issue;
-  $('pickSub').textContent='NEURAL-V4.2 · '+p.confidence+'% · '+p.reasoning;
+  $('pickSub').textContent='NEURAL-V4.3 · '+p.confidence+'% · '+p.reasoning;
   $('confidenceBar').style.width=p.confidence+'%';
 
-  $('pickContainer').innerHTML='<div class="ai-spinner"><span class="spin-dots"></span>AI V4.2 COMPUTING...</div>';
+  if(revealTimeout) clearTimeout(revealTimeout);
+  revealDeadline = Date.now() + SPIN_DURATION_MS;
+  showSpinnerPick(5);
 
-  const now=Date.now();
-  const elapsed=(now%60000)/1000;
-  const left=60-elapsed;
-
-  if(left <= 57) {
-    if(revealTimeout) clearTimeout(revealTimeout);
-    currentRoundResult=null;
-    holdResultUntil=0;
+  revealTimeout = setTimeout(()=>{
+    if(Date.now() < holdResultUntil) return;
     $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
-  } else {
-    const delay = (left - 57) * 1000;
-    if(revealTimeout) clearTimeout(revealTimeout);
-    revealTimeout = setTimeout(()=>{
-      currentRoundResult=null;
-      holdResultUntil=0;
-      $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
-    }, delay);
-  }
+  }, SPIN_DURATION_MS);
 
   syncToFirebase(issue,p.pick,p.confidence,'');
 }
@@ -931,7 +872,7 @@ function showFinalResultOverlay(res){
   $('finalResultIcon').textContent=won?'🎉':'💀';
   $('finalResultTitle').textContent=won?'WIN':'LOSE';
   $('finalResultSub').textContent=won?'✅ 🎉':'❌ 😔';
-  $('finalResultDetail').textContent='AI V4.2: '+res.pred+' ('+res.confidence+'%) | REAL: '+res.actual+' ('+res.num+')';
+  $('finalResultDetail').textContent='AI V4.3: '+res.pred+' ('+res.confidence+'%) | REAL: '+res.actual+' ('+res.num+')';
 
   setTimeout(()=>{
     ov.classList.remove('show');
@@ -946,7 +887,8 @@ function settle(actual){
   const predConf=prediction.confidence;
   const won=actual.side===predPick;
 
-  recordAiResult(won, actual.issue, predPick, actual.side);
+  recentOutcomes.push({ issue:actual.issue, pred:predPick, actual:actual.side, won });
+  if(recentOutcomes.length>25) recentOutcomes.shift();
 
   currentRoundResult={
     issue:actual.issue,
@@ -1014,6 +956,10 @@ function tick(){
   $('ringProgress').style.strokeDasharray=CIRC;
   $('ringProgress').style.strokeDashoffset=CIRC*(1-displayLeft/60);
 
+  if(prediction && !inHold && now < revealDeadline){
+    showSpinnerPick((revealDeadline - now) / 1000);
+  }
+
   const loggedIn=$('gateOverlay').classList.contains('hidden');
   const urgent=loggedIn && inPlayMode && (left<=10 || inHold) && (!!prediction || !!currentRoundResult);
   $('urgentScreen').classList.toggle('show',urgent);
@@ -1041,7 +987,6 @@ function tick(){
 
 /* ALWAYS-ON BACKGROUND ENGINE */
 tick();
-updateStatsUI();
 setInterval(tick,200);
 setInterval(()=>{ refresh(); },2500);
 })();
