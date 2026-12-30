@@ -1,490 +1,452 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Video Class</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020604">
+<title>SHWE WIN  AI</title>
 <style>
 :root{
-  --bg:#08090d;--bg2:#0d1018;--panel:#121620;--panel2:#1a2030;--panel3:#212a3c;
-  --gold:#e7b84f;--gold2:#ffdc83;--gold-dark:#b78327;
-  --text:#f0f2f5;--muted:#98a1b3;--line:#2a3344;--line-light:#38445a;
-  --red:#ff7070;--green:#66d6a0;
-  --shadow-sm:0 4px 14px rgba(0,0,0,.25);--shadow:0 10px 40px rgba(0,0,0,.35);--shadow-lg:0 20px 60px rgba(0,0,0,.5);
-  --gold-glow:0 6px 24px rgba(231,184,79,.25);
-  --radius:16px;--radius-sm:12px;--radius-lg:22px;
-  --tr:.22s cubic-bezier(.4,0,.2,1);
+  --bg:#020604;
+  --glass:rgba(6,16,12,0.86);
+  --line:rgba(0,255,136,0.24);
+  --green:#00ff88;
+  --cyan:#00e5ff;
+  --pink:#ff2a85;
+  --red:#ff3355;
+  --gold:#ffd166;
+  --muted:#6f9c88;
+  --accent:#00ff88;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:radial-gradient(ellipse at 80% 0%,#20202a 0,#08090d 45%);
-  color:var(--text);font-family:system-ui,"Noto Sans Myanmar",sans-serif;
-  line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;
+body[data-theme="cyan"]{--accent:#00e5ff;--line:rgba(0,229,255,0.28)}
+body[data-theme="pink"]{--accent:#ff2a85;--line:rgba(255,42,133,0.28)}
+body[data-theme="gold"]{--accent:#ffd166;--line:rgba(255,209,102,0.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;min-height:100%;background:#020604;color:#e9fff5;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Myanmar",monospace;
+  overflow-x:hidden;
 }
 body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:
-    radial-gradient(ellipse at 12% 18%,rgba(184,135,37,.13),transparent 32%),
-    radial-gradient(ellipse at 88% 48%,rgba(91,75,146,.13),transparent 30%),
-    radial-gradient(ellipse at 50% 100%,rgba(231,184,79,.06),transparent 40%);
+  content:"";position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,255,136,0.025) 0px,rgba(0,255,136,0.025) 1px,transparent 1px,transparent 4px);
+  opacity:.65;
 }
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0}
-a{color:var(--gold2);text-decoration:none;transition:color var(--tr)}
-a:hover{color:#fff}
-.wrap{max-width:1120px;margin:auto;padding:18px}
+body{padding:10px 10px 78px}
+.app{max-width:500px;margin:auto;position:relative;z-index:2}
 
 /* HEADER */
-.top{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:12px 0 22px;position:relative;
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(4,12,8,0.9);box-shadow:0 0 18px rgba(0,255,136,0.08);
 }
-.brand{
-  font-weight:900;letter-spacing:1.5px;color:var(--gold);font-size:22px;
-  text-shadow:0 0 30px rgba(231,184,79,.35);
+.header-left{display:flex;align-items:center;gap:8px;min-width:0}
+.back-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(0,255,136,0.08);color:var(--accent);font-size:17px;font-weight:900;
+  display:none;align-items:center;justify-content:center;cursor:pointer;
 }
-.small{font-size:12px}
-.muted{color:var(--muted);font-size:14px;line-height:1.7}
-.gold{color:var(--gold)}
-.hamb{
-  background:var(--panel2);border:1px solid var(--line);color:#fff;
-  border-radius:12px;padding:10px 14px;font-size:20px;transition:all var(--tr);
+.back-btn.show{display:flex}
+.logo-orb{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),#003322);
+  display:grid;place-items:center;font-weight:1000;font-size:15px;color:#021009;
+  box-shadow:0 0 16px var(--accent);flex-shrink:0;
 }
-.hamb:hover{background:var(--panel3);border-color:var(--gold-dark)}
-.menu{
-  display:none;position:absolute;right:18px;top:70px;z-index:20;
-  background:linear-gradient(160deg,#1a2030,#131825);
-  border:1px solid var(--line-light);padding:10px;border-radius:16px;min-width:200px;
-  box-shadow:var(--shadow-lg);
+.brand{font-size:16px;font-weight:1000;letter-spacing:1.4px;color:var(--accent);text-shadow:0 0 12px var(--accent);white-space:nowrap}
+.header-right{display:flex;align-items:center;gap:6px}
+.theme-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(0,255,136,0.06);color:var(--accent);font-size:15px;cursor:pointer;display:grid;place-items:center;
 }
-.menu.show{display:grid;animation:menuIn .2s ease}
-@keyframes menuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-.menu button{
-  background:transparent;color:#fff;text-align:left;padding:12px 14px;
-  border-radius:10px;font-size:14px;transition:all var(--tr);
-}
-.menu button:hover{background:var(--panel3);color:var(--gold2);padding-left:18px}
-
-/* HERO */
-.hero{
-  position:relative;overflow:hidden;
-  border:1px solid rgba(84,69,42,.7);
-  background:linear-gradient(135deg,#241d10 0%,#161a24 60%,#11151e 100%);
-  border-radius:var(--radius-lg);padding:30px 28px;margin-bottom:20px;
-  box-shadow:0 18px 55px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
-}
-.hero:after{
-  content:"✦";position:absolute;right:24px;top:0;font-size:140px;
-  color:rgba(231,184,79,.09);line-height:1;pointer-events:none;
-  font-weight:900;
-}
-.hero:before{
-  content:"";position:absolute;bottom:-40%;right:-20%;width:60%;height:100%;
-  background:radial-gradient(circle,rgba(231,184,79,.08),transparent 60%);
-  pointer-events:none;
-}
-.eyebrow{
-  color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:800;
-  text-transform:uppercase;display:inline-block;
-  padding:4px 10px;border:1px solid rgba(231,184,79,.3);border-radius:99px;
-  background:rgba(231,184,79,.08);
-}
-.hero h1{
-  font-size:clamp(28px,6vw,46px);margin:14px 0 12px;
-  background:linear-gradient(135deg,#fff 30%,var(--gold2) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  letter-spacing:-.5px;
-}
-.hero p{color:#d5d0c4;line-height:1.85;margin:6px 0;font-size:15px}
-.hero .lines{font-weight:600;color:#f5e3b7;font-size:15px}
-
-/* GRID & CARDS */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.card{
-  background:linear-gradient(160deg,#171d28 0%,#0f131b 100%);
-  border:1px solid var(--line);border-radius:var(--radius);padding:20px;
-  min-width:0;box-shadow:var(--shadow-sm);
-  transition:transform var(--tr),border-color var(--tr),box-shadow var(--tr);
-  position:relative;
-}
-.card:hover{
-  transform:translateY(-3px);border-color:rgba(128,102,50,.7);
-  box-shadow:0 15px 40px rgba(0,0,0,.4),0 0 0 1px rgba(231,184,79,.06);
-}
-.card h3{margin:8px 0 10px;font-size:18px;line-height:1.4}
 .tag{
-  display:inline-block;font-size:10.5px;color:var(--gold);font-weight:800;
-  letter-spacing:1.5px;padding:3px 8px;border-radius:6px;
-  background:rgba(231,184,79,.1);border:1px solid rgba(231,184,79,.25);
-}
-.pill{
-  display:inline-block;border:1px solid rgba(102,82,45,.8);color:var(--gold2);
-  padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;
-  background:rgba(231,184,79,.06);white-space:nowrap;
-}
-.pill.green{border-color:rgba(102,214,160,.4);color:var(--green);background:rgba(102,214,160,.08)}
-.pill.red{border-color:rgba(255,112,112,.4);color:var(--red);background:rgba(255,112,112,.08)}
-
-/* BUTTONS */
-.btn{
-  padding:12px 20px;border-radius:12px;
-  background:linear-gradient(135deg,var(--gold2),var(--gold-dark));
-  color:#17120a;font-weight:800;font-size:14.5px;
-  transition:transform var(--tr),filter var(--tr),box-shadow var(--tr);
-  box-shadow:var(--gold-glow);display:inline-flex;align-items:center;gap:8px;
-  justify-content:center;
-}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 30px rgba(231,184,79,.4)}
-.btn:active{transform:translateY(0)}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:none!important}
-.btn.secondary{
-  background:linear-gradient(135deg,#2a3242,#202735);color:#fff;
-  border:1px solid var(--line-light);box-shadow:var(--shadow-sm);
-}
-.btn.secondary:hover{background:linear-gradient(135deg,#333d52,#262f42);border-color:var(--gold-dark)}
-.btn.danger{background:linear-gradient(135deg,#5c2a33,#3f1d24);color:#fff;box-shadow:0 6px 20px rgba(255,112,112,.15)}
-.btn.danger:hover{filter:brightness(1.15)}
-.btn.google{
-  background:#fff;color:#202124;border:1px solid #dadce0;
-  box-shadow:0 5px 18px rgba(0,0,0,.25);display:flex;align-items:center;
-  justify-content:center;gap:12px;width:100%;padding:14px;font-weight:700;
-}
-.btn.google:hover{background:#f8f9fa;transform:translateY(-1px)}
-.google-mark{
-  width:20px;height:20px;display:inline-grid;place-items:center;
-  font-weight:900;font-size:20px;color:#4285f4;
-}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-
-/* SECTIONS */
-.section{display:none;animation:fadeIn .3s ease}
-.section.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.section-title{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin:20px 0 16px;flex-wrap:wrap;
-}
-.section-title h2{margin:0;font-size:22px;letter-spacing:-.3px}
-
-/* FORM */
-.field{display:grid;gap:7px;margin:12px 0}
-.field label{font-size:13px;color:#d7c18f;font-weight:600}
-.field input,.field textarea,.field select{
-  width:100%;padding:13px;border-radius:11px;border:1px solid #354052;
-  background:#0a0f17;color:#fff;outline:none;font-size:14.5px;
-  transition:border-color var(--tr),box-shadow var(--tr),background var(--tr);
-}
-.field input:hover,.field textarea:hover,.field select:hover{border-color:#455066}
-.field input:focus,.field textarea:focus,.field select:focus{
-  border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,170,75,.15);background:#0c1119;
-}
-.field textarea{min-height:110px;resize:vertical;font-family:inherit}
-.field input[type=file]{
-  padding:10px;background:#0a0f17;cursor:pointer;
-}
-.field input[type=file]::file-selector-button{
-  background:linear-gradient(135deg,var(--gold2),var(--gold-dark));
-  color:#17120a;font-weight:800;border:0;padding:8px 14px;border-radius:8px;
-  margin-right:10px;cursor:pointer;font-size:13px;
+  font-size:9px;color:var(--accent);border:1px solid var(--line);
+  background:rgba(0,255,136,0.07);padding:5px 8px;border-radius:8px;letter-spacing:1px;font-weight:800;
 }
 
-/* MISC */
-.notice{
-  padding:14px 16px;border-radius:12px;
-  background:linear-gradient(135deg,rgba(28,36,48,.9),rgba(20,26,36,.9));
-  color:#d9e0eb;margin:12px 0;line-height:1.75;font-size:14px;
-  border:1px solid rgba(60,72,90,.6);border-left:3px solid var(--gold);
+/* AUTH GATE */
+.gate-overlay{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 20%,#062215 0,#010302 78%);
+  padding:18px;transition:opacity .4s,visibility .4s;
 }
-.notice.gold-notice{background:linear-gradient(135deg,rgba(231,184,79,.1),rgba(231,184,79,.03));border-left-color:var(--gold2)}
-.notice.red-notice{background:linear-gradient(135deg,rgba(255,112,112,.1),rgba(255,112,112,.03));border-left-color:var(--red)}
-.status{font-size:13px;color:var(--muted);margin:8px 0}
-.split{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.gate-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.gate-card{
+  width:100%;max-width:380px;background:linear-gradient(160deg,rgba(5,18,12,0.97),rgba(2,8,5,0.99));
+  border:1px solid var(--line);border-radius:18px;padding:20px 18px;
+  box-shadow:0 24px 70px #000d,0 0 40px rgba(0,255,136,0.14);text-align:center;
+}
+.gate-logo{font-size:20px;font-weight:1000;letter-spacing:2px;color:var(--accent);text-shadow:0 0 18px var(--accent);margin-bottom:4px}
+.gate-sub{font-size:10px;color:var(--muted);margin-bottom:14px;letter-spacing:1.2px}
+.loader-box{background:#03100a;border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:14px}
+.loader-top{display:flex;justify-content:space-between;font-size:10px;color:var(--accent);font-weight:800;margin-bottom:7px}
+.loader-track{height:8px;background:#0a2216;border-radius:10px;overflow:hidden}
+.loader-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .2s;box-shadow:0 0 12px var(--accent)}
+.auth-fields{display:none;flex-direction:column;gap:10px;text-align:left}
+.auth-fields.show{display:flex}
+.input-group label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
+.input-group input{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#030d08;color:var(--accent);font-family:inherit;font-size:14px;outline:none;
+}
+.btn-neon{
+  width:100%;border:1px solid var(--accent);border-radius:10px;padding:12px;
+  font-weight:1000;letter-spacing:1px;color:#021009;background:linear-gradient(90deg,var(--accent),#8affc8);
+  box-shadow:0 0 20px rgba(0,255,136,0.35);font-size:13px;cursor:pointer;text-decoration:none;display:block;text-align:center;
+}
+.telegram-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.tg-btn{padding:10px 6px;border-radius:10px;font-size:11px;font-weight:900;text-decoration:none;text-align:center}
+.tg-channel{background:rgba(0,229,255,0.14);color:var(--cyan);border:1px solid rgba(0,229,255,0.4)}
+.tg-admin{background:rgba(0,255,136,0.12);color:var(--accent);border:1px solid var(--line)}
 
-/* LESSON */
-.lesson-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.lesson-row .num{
-  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(135deg,#3a2e1b,#2a2114);color:var(--gold);font-weight:900;
-  flex-shrink:0;border:1px solid rgba(231,184,79,.3);
-}
-.lesson-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.lesson-main div:last-child{min-width:0}
-.lesson-main h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0 0}
-.thumb{
-  width:100%;max-height:220px;object-fit:cover;border-radius:12px;
-  background:#090b10;border:1px solid var(--line);
-}
-.media{width:100%;max-height:380px;border-radius:12px;background:#000}
+/* PAGES */
+.page{display:none}
+.page.active{display:block;animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* PROGRESS */
-.bar{height:8px;background:#232a36;border-radius:20px;overflow:hidden;margin:14px 0}
-.bar span{
-  display:block;height:100%;
-  background:linear-gradient(90deg,var(--gold-dark),var(--gold2),var(--gold));
-  border-radius:20px;transition:width .5s ease;
-  box-shadow:0 0 12px rgba(231,184,79,.5);
+/* HOME PAGE */
+.home-hero{
+  background:linear-gradient(160deg,rgba(5,20,13,0.95),rgba(2,8,5,0.98));
+  border:1px solid var(--line);border-radius:22px;padding:32px 18px;text-align:center;
+  box-shadow:0 16px 40px #000b,inset 0 0 24px rgba(0,255,136,0.05);margin-bottom:12px;
 }
-
-/* AUTH */
-.auth-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.auth-logo{
-  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#ffe6a1,#b77b20);color:#17120a;font-size:24px;
-  box-shadow:0 8px 24px rgba(213,157,60,.35);flex-shrink:0;object-fit:cover;
+.home-badge{
+  display:inline-block;font-size:9.5px;letter-spacing:1.8px;color:var(--accent);
+  padding:5px 12px;border-radius:6px;background:rgba(0,255,136,0.1);border:1px solid var(--line);margin-bottom:12px;
 }
-.auth-divider{
-  display:flex;align-items:center;gap:12px;color:#798393;font-size:12px;margin:16px 0;
-}
-.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}
-
-/* ADMIN */
-.adminnav{
-  display:flex;gap:8px;overflow:auto;padding:6px 0 14px;
-  scrollbar-width:thin;scrollbar-color:var(--line-light) transparent;
-}
-.adminnav::-webkit-scrollbar{height:5px}
-.adminnav::-webkit-scrollbar-thumb{background:var(--line-light);border-radius:99px}
-.adminnav button{white-space:nowrap;padding:9px 14px;font-size:13px}
-
-/* MODAL */
-.modal{
-  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;
-  display:none;align-items:center;justify-content:center;padding:16px;
-  backdrop-filter:blur(4px);
-}
-.modal.show{display:flex;animation:modalBg .2s ease}
-@keyframes modalBg{from{opacity:0}to{opacity:1}}
-.modalbox{
-  width:min(540px,100%);max-height:90vh;overflow:auto;
-  background:linear-gradient(160deg,#181f2d,#11151e);
-  border:1px solid rgba(81,69,46,.8);border-radius:18px;padding:22px;
-  box-shadow:var(--shadow-lg);animation:modalBox .25s cubic-bezier(.34,1.3,.64,1);
-}
-@keyframes modalBox{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
-
-/* TOAST */
-.toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
-  z-index:50;background:linear-gradient(135deg,#2a3445,#1e2532);
-  border:1px solid var(--line-light);border-radius:12px;padding:14px 20px;
-  max-width:90%;text-align:center;font-size:14px;line-height:1.5;
-  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
-  transition:transform .35s cubic-bezier(.34,1.3,.64,1),opacity .35s ease;
-}
-.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-
-/* LANG */
-.lang{
-  background:#202735;color:#fff;border:1px solid #3b4657;
-  border-radius:10px;padding:9px 12px;font-size:13px;transition:all var(--tr);
-}
-.lang:hover{border-color:var(--gold-dark)}
-.lang:focus{outline:none;border-color:var(--gold)}
-
-/* FOOTER */
-.foot{
-  text-align:center;color:#737d8c;padding:36px 0 28px;font-size:12px;
-  line-height:1.8;border-top:1px solid var(--line);margin-top:30px;
+.home-title{font-size:24px;font-weight:1000;color:#fff;text-shadow:0 0 18px var(--accent);margin:8px 0 18px;letter-spacing:1px}
+.play-cta{
+  width:100%;padding:16px;border-radius:12px;border:1px solid var(--accent);
+  font-size:15px;font-weight:1000;letter-spacing:1.2px;
+  background:linear-gradient(90deg,var(--accent),#00c8ff);color:#021009;
+  box-shadow:0 0 26px rgba(0,255,136,0.35);cursor:pointer;
 }
 
-.hidden{display:none!important}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+/* TRX PLAY DASHBOARD */
+.hero{
+  position:relative;overflow:hidden;text-align:center;padding:16px 12px 18px;
+  border:1px solid var(--line);border-radius:20px;
+  background:radial-gradient(circle at 50% 0%,rgba(0,255,136,0.14),transparent 62%),linear-gradient(160deg,rgba(5,18,12,0.95),rgba(2,7,5,0.99));
+  box-shadow:0 18px 50px #000b,inset 0 0 26px rgba(0,255,136,0.06);
+}
+.eyebrow{font-size:9.5px;letter-spacing:2px;color:var(--accent);font-weight:800}
+.period{font:700 11.5px ui-monospace,monospace;color:#b9f5d8;margin:6px auto 10px;overflow-wrap:anywhere}
+.ring-wrap{width:206px;height:206px;max-width:68vw;max-height:68vw;margin:0 auto;position:relative;display:grid;place-items:center}
+.ring{width:100%;height:100%;position:absolute;inset:0;transform:rotate(-90deg);filter:drop-shadow(0 0 10px var(--accent))}
+.ring circle{fill:none;stroke-width:7}
+.ring .track{stroke:#0c2619}
+.ring .progress{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:691.15;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear}
+.ring-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.round-label{font-size:9px;letter-spacing:1.8px;color:var(--muted)}
+.pick{font-size:clamp(42px,12vw,56px);line-height:1;font-weight:1000;letter-spacing:1px;text-shadow:0 0 24px currentColor}
+.pick.big{color:var(--green)}
+.pick.small{color:var(--pink)}
+.pick.wait{font-size:19px;color:#8ec4aa;text-shadow:none}
+.timer{font:800 21px ui-monospace,monospace;color:#fff;letter-spacing:1px}
+.timer.hot{color:var(--gold);text-shadow:0 0 16px var(--gold)}
+.timer-caption{font-size:8.5px;color:var(--muted);letter-spacing:1px}
 
-/* LOADING */
-.spinner{
-  width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--gold);
-  border-radius:50%;animation:spin .8s linear infinite;margin:20px auto;
+.ai-spinner{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;
+  color:var(--accent);padding:6px 13px;border-radius:20px;
+  background:rgba(0,255,136,0.1);border:1px solid var(--line);animation:spinPulse .5s infinite alternate;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading-box{text-align:center;padding:30px 20px;color:var(--muted)}
+@keyframes spinPulse{from{opacity:.75}to{opacity:1}}
+.spin-dots{width:13px;height:13px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:rot .45s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
 
-/* UID BOX */
-.uid-box{
-  display:flex;align-items:center;gap:8px;
-  background:rgba(0,0,0,.3);border:1px solid rgba(231,184,79,.25);
-  border-radius:10px;padding:8px 12px;margin-top:8px;
-}
-.uid-text{
-  flex:1;font-family:monospace;font-size:12.5px;color:var(--gold2);
-  word-break:break-all;line-height:1.4;user-select:all;
-}
-.uid-btn{
-  background:linear-gradient(135deg,var(--gold2),var(--gold-dark));
-  color:#17120a;font-weight:800;border-radius:8px;padding:7px 10px;
-  font-size:12px;flex-shrink:0;transition:all var(--tr);
-}
-.uid-btn:hover{filter:brightness(1.1);transform:scale(1.03)}
-.uid-btn:active{transform:scale(.97)}
+.pred-meta{font-size:10px;color:#9fd6bc;margin-top:9px;line-height:1.55}
+.confidence{height:5px;background:#0c2619;border-radius:8px;margin:11px 6px 0;overflow:hidden}
+.confidence span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .4s}
 
-/* RESPONSIVE */
-@media(max-width:520px){
-  .wrap{padding:12px}
-  .hero{padding:22px 18px}
-  .hero:after{font-size:90px;right:14px}
-  .top{align-items:flex-start;flex-wrap:wrap}
-  .brand{font-size:18px}
-  .hero h1{font-size:26px}
-  .card{padding:16px}
-  .section-title h2{font-size:19px}
+.terminal-pill{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:8px 0 4px;padding:7px 12px;border-radius:10px;
+  background:#031009;border:1px solid var(--line);font-size:10px;color:var(--muted);
+}
+.terminal-pill b{color:var(--accent)}
+
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.panelhead b{font-size:12px;color:var(--accent);letter-spacing:.6px}
+.muted{color:var(--muted);font-size:10.5px;line-height:1.65}
+.uid-badge{font-size:9.5px;padding:2px 8px;border-radius:6px;background:rgba(0,255,136,0.14);color:var(--accent);border:1px solid var(--line)}
+.uid-badge.admin{background:rgba(255,209,102,0.15);color:var(--gold);border-color:rgba(255,209,102,0.45)}
+
+.history{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 32px 52px 26px;gap:6px;align-items:center;padding:8px 9px;border-radius:10px;background:#05140d;border:1px solid rgba(0,255,136,0.12);font-size:11.5px}
+.issue{color:#8fc4aa;font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+.ball{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:900;margin:auto;background:#10281c;font-size:11.5px}
+.ball.big{color:#02180d;background:var(--green)}
+.ball.small{color:#22000e;background:var(--pink)}
+.result{font-weight:900;text-align:right;font-size:11.5px}
+.result.big{color:var(--green)}
+.result.small{color:var(--pink)}
+.check{width:22px;height:22px;border-radius:6px;margin:auto;display:grid;place-items:center;font-size:12px;font-weight:1000}
+.check.win{background:rgba(0,255,136,0.16);color:var(--green);border:1px solid rgba(0,255,136,0.45)}
+.check.lose{background:rgba(255,51,85,0.18);color:var(--red);border:1px solid rgba(255,51,85,0.45)}
+.check.none{background:rgba(111,156,136,0.12);color:var(--muted);border:1px solid rgba(111,156,136,0.22)}
+.empty{text-align:center;padding:12px;color:var(--muted);font-size:11px}
+
+/* FULLSCREEN GAME PAGE */
+#pageResult.active{position:fixed;inset:0;z-index:55;background:#000;display:flex;flex-direction:column;padding:0;margin:0}
+.game-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#000;padding:0;margin:0}
+.game-topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#031009;border-bottom:1px solid var(--line);flex-shrink:0}
+.game-status{font-size:10px;color:var(--accent);font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.game-status i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);display:inline-block}
+.game-open-btn{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:900;text-decoration:none;background:var(--accent);color:#021009}
+.game-frame-wrap{position:relative;width:100%;flex:1;height:calc(100vh - 36px);background:#000;overflow:hidden}
+.game-frame{width:100%;height:100%;border:0;display:block}
+.game-frame-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#020604;color:var(--accent);font-size:12px;font-weight:800;z-index:2;transition:opacity .3s}
+.game-frame-loader.hide{opacity:0;pointer-events:none}
+
+/* SETTINGS */
+.res-card{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.uid-item{display:flex;justify-content:space-between;align-items:center;background:#05140d;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:6px;font-size:11.5px}
+.btn-mini{width:auto;padding:5px 10px;border-radius:6px;border:1px solid rgba(255,51,85,0.6);background:rgba(255,51,85,0.2);color:var(--red);font-size:10px;font-weight:900;cursor:pointer}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(2,9,5,0.96);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav-inner{width:100%;max-width:500px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.nav-btn{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:#05140d;color:#9fd6bc;font-family:inherit;font-weight:900;font-size:11px;cursor:pointer;text-align:center}
+.nav-btn.active{background:var(--accent);color:#021009;border-color:transparent;box-shadow:0 0 16px rgba(0,255,136,0.4)}
+
+/* ===== REDESIGNED HOLOGRAM 10s LOCKING + WIN/LOSE OVERLAY ===== */
+.urgent-screen{
+  position:fixed;inset:0;z-index:95;display:none;
+  align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;padding:18px;
+  background:
+    radial-gradient(circle at 50% 35%,rgba(0,60,45,0.95),rgba(2,8,12,0.99) 72%);
+  backdrop-filter:blur(14px);
+}
+.urgent-screen.show{display:flex;animation:holoIn .25s ease}
+@keyframes holoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+.holo-frame{
+  width:100%;max-width:360px;
+  border:1px solid rgba(0,255,136,0.4);
+  border-radius:22px;padding:18px 14px;
+  background:linear-gradient(165deg,rgba(5,25,18,0.95),rgba(2,8,10,0.98));
+  box-shadow:0 0 42px rgba(0,255,136,0.22),inset 0 0 24px rgba(0,255,136,0.08);
+  position:relative;overflow:hidden;
+}
+.holo-frame:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,255,136,0.03) 0px,rgba(0,255,136,0.03) 1px,transparent 1px,transparent 4px);
+}
+.urgent-label{
+  font-size:11px;letter-spacing:3.5px;font-weight:900;
+  color:var(--accent);text-shadow:0 0 14px var(--accent);margin-bottom:12px;
+}
+/* Digital Hologram Timer */
+.lock-boxes{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px 0 12px}
+.lock-box{
+  width:58px;height:78px;border-radius:14px;
+  border:2px solid var(--accent);
+  background:linear-gradient(180deg,rgba(0,40,26,0.92),rgba(2,10,8,0.98));
+  box-shadow:0 0 22px rgba(0,255,136,0.45),inset 0 0 16px rgba(0,255,136,0.2);
+  display:grid;place-items:center;font:1000 42px/1 ui-monospace,monospace;
+  color:#fff;text-shadow:0 0 16px var(--accent);
+}
+.lock-colon{font:1000 38px/1 ui-monospace,monospace;color:var(--accent);text-shadow:0 0 12px var(--accent)}
+.lock-sub{font-size:11.5px;color:#9fd6bc;margin-bottom:14px}
+
+/* WIN / LOSE VERIFY BOX */
+.verify-card{
+  border-radius:16px;padding:14px 10px;margin:8px 0 14px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:rgba(2,12,8,0.88);
+}
+.verify-card.win{border-color:rgba(0,255,136,0.6);box-shadow:0 0 24px rgba(0,255,136,0.28)}
+.verify-card.lose{border-color:rgba(255,51,85,0.6);box-shadow:0 0 24px rgba(255,51,85,0.28)}
+.verify-title{font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-bottom:6px}
+.verify-badge{
+  font-size:30px;font-weight:1000;letter-spacing:2px;
+}
+.verify-card.win .verify-badge{color:var(--green);text-shadow:0 0 22px var(--green)}
+.verify-card.lose .verify-badge{color:var(--red);text-shadow:0 0 22px var(--red)}
+.verify-detail{font-size:11px;color:#cfe8db;margin-top:6px;line-height:1.6}
+
+.urgent-pick-line{
+  font-size:15px;font-weight:1000;margin-bottom:14px;
+  color:#fff;
+}
+.join-tg-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 24px;
+  border-radius:36px;border:1px solid var(--line);
+  background:rgba(0,255,136,0.12);color:var(--accent);
+  font-size:11.5px;font-weight:900;letter-spacing:1.2px;text-decoration:none;
 }
 </style>
 </head>
-<body>
-<div class="wrap">
-<header class="top">
-  <div>
-    <div class="brand">✦ AI VIDEO CLASS</div>
-    <div class="small muted">Learn • Create • Improve</div>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <select class="lang" id="language" aria-label="Language"><option value="my">မြန်မာ</option><option value="en">English</option></select>
-    <button class="hamb" id="menuBtn">☰</button>
-  </div>
-  <nav class="menu" id="menu">
-    <button data-page="home">⌂ မူလစာမျက်နှာ</button>
-    <button data-page="lessons">▤ Lesson</button>
-    <button data-page="shop">▣ စျေးဆိုင်</button>
-    <button data-page="assistant">✧ AI Assistant</button>
-    <button data-page="account">♙ အကောင့်</button>
-    <button data-page="admin" id="adminMenu" class="hidden">⚙ Admin</button>
-  </nav>
-</header>
+<body data-theme="green">
 
-<section id="home" class="section active">
-  <div class="hero">
-    <div class="eyebrow">WELCOME TO THE CREATIVE WORLD</div>
-    <h1>AI Video Class</h1>
-    <p class="lines">AI နည်းပညာကို လက်တွေ့အသုံးချတတ်စေမယ်။<br>ကိုယ်တိုင်ပုံဖန်တီး၊ Video ဖန်တီးတတ်စေမယ်။<br>Prompt ရေးသားခြင်းနဲ့ Error ဖြေရှင်းခြင်းကို လေ့လာမယ်။</p>
-    <div class="actions">
-      <button class="btn" data-goto="lessons">သင်ခန်းစာလေ့လာရန်</button>
-      <button class="btn secondary" data-goto="assistant">AI Assistant သုံးရန်</button>
+<!-- AUTH GATE -->
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-card">
+    <div class="gate-logo">SHWE WIN // V3</div>
+    <div class="gate-sub">FIREBASE NEURAL AI · TRX WINGO</div>
+    <div class="loader-box">
+      <div class="loader-top"><span id="loaderStatus">INITIALIZING KERNEL...</span><span id="loaderPct">0%</span></div>
+      <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
     </div>
-  </div>
-  <div class="grid">
-    <div class="card"><div class="tag">01 / LEARN</div><h3>သင်ခန်းစာ ၅ ခု</h3><p class="muted">Admin ထည့်သွင်းထားတဲ့ စာ၊ ပုံ၊ ဗီဒီယိုများကို အဆင့်လိုက်လေ့လာပါ။</p></div>
-    <div class="card"><div class="tag">02 / AI TOOLS</div><h3>Prompt Helper</h3><p class="muted">Prompt ကို စနစ်တကျ ပြန်လည်ပြင်ဆင်ပြီး Error အကြောင်းရင်းများကို စစ်ဆေးပါ။</p></div>
-    <div class="card"><div class="tag">03 / SHOP</div><h3>Online Shop</h3><p class="muted">သင်တန်းနဲ့ ဆက်စပ်ပစ္စည်းများကို ဝယ်ယူနိုင်ပါသည်။</p></div>
-  </div>
-  <div class="notice gold-notice">သင်တန်းကြေး <b class="gold">20,000 ကျပ်</b>။ ငွေပေးသွင်းပြီး Admin အတည်ပြုပြီးမှ သင်ခန်းစာများ ဖွင့်ပေးပါမည်။</div>
-</section>
-
-<section id="lessons" class="section">
-  <div class="section-title"><h2>▤ သင်ခန်းစာများ</h2><span class="pill" id="enrollState">အခြေအနေစစ်ဆေးနေသည်</span></div>
-  <div class="card" id="enrollCard">
-    <h3>AI Video Class အပြည့်အစုံ</h3>
-    <div class="gold" style="font-size:28px;font-weight:900">20,000 Ks</div>
-    <p class="muted">KPay — 09979646972 (Naung Thu Tun)<br>WavePay — 09769797203</p>
-    <p class="muted">ငွေလွှဲပြီးပါက ငွေလွှဲအမည်၊ ဖုန်းနံပါတ်၊ Transaction ID တို့ကို ဖြည့်သွင်းပြီး လျှောက်လွှာတင်ပေးပါ။ (Screenshot မဖြစ်မနေ မလိုအပ်ပါ)။ Admin က စစ်ဆေးအတည်ပြုပေးပါမည်။</p>
-    <div id="pendingNotice" class="notice gold-notice hidden">
-      ⏳ <b>သင့်လျှောက်လွှာကို Admin စစ်ဆေးနေပါသည်။</b><br>
-      Admin ခွင့်ပြုချက်ကို စောင့်ပါ။ အချိန်ကြာမြင့်ပါက <b>@zypher998</b> ကို ဆက်သွယ်ပါ။
-    </div>
-    <div id="rejectNotice" class="notice red-notice hidden">
-      ❌ သင့်လျှောက်လွှာကို ပယ်ဖျက်ထားပါသည်။ အကြောင်းရင်းကို Admin ထံမှ မေးမြန်းပြီး ပြန်လည်လျှောက်ထားနိုင်ပါသည်။
-    </div>
-    <button class="btn" id="applyBtn">ပေးသွင်းပါ / သင်တန်းလျှောက်ရန်</button>
-  </div>
-  <div id="lessonProgress" class="hidden card">
-    <div class="split"><b>သင်ယူမှုတိုးတက်မှု</b><span id="progressText" class="gold" style="font-weight:800">0 / 5</span></div>
-    <div class="bar"><span id="progressBar" style="width:0%"></span></div>
-    <p class="muted">သင်ခန်းစာတစ်ခု ပြီးဆုံးမှ နောက်တစ်ခုကို ဖွင့်နိုင်ပါမည်။</p>
-  </div>
-  <div id="lessonList" class="grid" style="margin-top:16px"><div class="loading-box"><div class="spinner"></div>သင်ခန်းစာများ ဖွင့်နေသည်…</div></div>
-</section>
-
-<section id="shop" class="section">
-  <div class="section-title"><h2>▣ စျေးဆိုင်</h2><span class="pill">ONLINE SHOP</span></div>
-  <p class="muted">Admin မှ တင်ထားသော ပစ္စည်းများကို ရွေးချယ်ဝယ်ယူနိုင်ပါသည်။</p>
-  <div id="productList" class="grid"><div class="loading-box"><div class="spinner"></div>ပစ္စည်းများ ဖွင့်နေသည်…</div></div>
-</section>
-
-<section id="assistant" class="section">
-  <div class="section-title"><h2>✧ AI Video Assistant</h2><span class="pill">PROMPT LAB</span></div>
-  <div class="notice">ဒီ Assistant သည် အခြေခံ Prompt ပြင်ဆင်ခြင်းနှင့် Error စစ်ဆေးခြင်းကို Browser အတွင်း လုပ်ဆောင်ပေးသော အသေးစား Helper ဖြစ်သည်။ အမှန်တကယ် Generative AI အဖြေများအတွက် လုံခြုံသော Server-side AI API ချိတ်ဆက်ရန် လိုအပ်သည်။</div>
-  <div class="card">
-    <div class="field"><label>သင့်ရဲ့ Prompt / Error ကို ရေးထည့်ပါ</label><textarea id="aiInput" placeholder="ဥပမာ - A young man gives a flower to a girl..."></textarea></div>
-    <div class="actions">
-      <button class="btn" id="improveBtn">✨ Prompt ပြင်ပေးပါ</button>
-      <button class="btn secondary" id="errorBtn">🔍 Error စစ်ဆေးပါ</button>
-      <button class="btn secondary" id="clearAi">ရှင်းလင်းရန်</button>
-    </div>
-    <div class="field"><label>Assistant အဖြေ</label><textarea id="aiOutput" readonly placeholder="အဖြေကို ဒီနေရာမှာ ပြပေးပါမယ်။"></textarea></div>
-    <button class="btn secondary" id="copyAi">📋 အဖြေ Copy ကူးရန်</button>
-  </div>
-</section>
-
-<section id="account" class="section">
-  <div class="section-title"><h2>♙ အကောင့်</h2></div>
-  <div id="authPanel" class="card">
-    <div class="auth-head">
-      <div class="auth-logo">✦</div>
-      <div>
-        <div class="tag">WELCOME BACK</div>
-        <h3 style="margin:4px 0">သင့်အကောင့်သို့ ဝင်ရောက်ပါ</h3>
-        <div class="muted small">AI Video Creator Community မှ ကြိုဆိုပါတယ်</div>
+    <div class="auth-fields" id="authFields">
+      <div class="input-group">
+        <label>uidဖြင့်အသုံးပြုရန်adminသို့ဆက်သွယ်ပါ</label>
+        <input type="text" id="uidInput" placeholder="uid">
       </div>
-    </div>
-    <button class="btn google" id="googleBtn"><span class="google-mark">G</span> Google ဖြင့် ဆက်လက်ဝင်ရောက်မည်</button>
-    <div class="auth-divider">သို့မဟုတ် Email ဖြင့်</div>
-    <div class="field"><label>Email</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email"></div>
-    <div class="field"><label>Password</label><input id="password" type="password" placeholder="အနည်းဆုံး ၆ လုံး" autocomplete="current-password"></div>
-    <div class="actions">
-      <button class="btn" id="loginBtn">ဝင်ရောက်မည်</button>
-      <button class="btn secondary" id="signupBtn">အကောင့်အသစ်ဖွင့်မည်</button>
-    </div>
-    <p class="muted small" style="margin-top:14px">Google နဲ့ဝင်ပြီးနောက် Email/Password ကိုလည်း အသုံးပြုလိုပါက အကောင့်ထဲရှိ ချိတ်ဆက်ရန်နေရာမှာ Password သတ်မှတ်ပါ။</p>
-  </div>
-  <div id="userPanel" class="card hidden">
-    <div class="auth-head">
-      <img id="userPhoto" class="auth-logo" alt="Profile" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
-      <div>
-        <div class="tag">SIGNED IN</div>
-        <h3 id="userEmail" style="margin:4px 0"></h3>
+      <button class="btn-neon" id="loginBtn">⚡OPEN</button>
+      <div class="telegram-row">
+        <a class="tg-btn tg-channel" href="https://t.me/zyphermoney" target="_blank" rel="noopener">📢 CHANNEL</a>
+        <a class="tg-btn tg-admin" href="https://t.me/zypher998" target="_blank" rel="noopener">💬 @zypher998</a>
       </div>
+      <div class="muted" id="authMsg" style="text-align:center"></div>
     </div>
-    <p class="muted" id="userRole"></p>
-    <div class="notice">
-      <b>သင့် Firebase UID</b>
-      <div class="uid-box">
-        <div class="uid-text" id="currentUid"></div>
-        <button class="uid-btn" id="copyUidBtn" type="button">📋 Copy</button>
-      </div>
-      <p class="small muted" style="margin-top:10px">Admin အဖြစ်သတ်မှတ်ရန် Firebase Realtime Database ထဲရှိ <code style="color:var(--gold2)">admins/{UID}</code> ကို <code style="color:var(--gold2)">true</code> ထားရပါမည်။</p>
-    </div>
-    <div id="linkEmailBox" class="notice hidden">
-      <b>Email + Password ဖြင့်လည်း ဝင်နိုင်ရန် ချိတ်ဆက်ပါ</b>
-      <p class="muted small">Google အကောင့်နဲ့ တူညီတဲ့ Email ကို အသုံးပြုပြီး Password အသစ်သတ်မှတ်ပါ။ ချိတ်ပြီးနောက် Google သို့မဟုတ် Email/Password နှစ်မျိုးလုံးနဲ့ ဒီအကောင့်တစ်ခုတည်းကို ဝင်နိုင်ပါမယ်။</p>
-      <div class="field"><label>Google အကောင့် Email</label><input id="linkEmail" type="email" autocomplete="email"></div>
-      <div class="field"><label>Password အသစ် (အနည်းဆုံး ၆ လုံး)</label><input id="linkPassword" type="password" autocomplete="new-password"></div>
-      <button class="btn" id="linkEmailBtn" type="button">Email/Password ချိတ်မည်</button>
-    </div>
-    <div class="actions"><button class="btn secondary" id="logoutBtn">ထွက်မည်</button></div>
   </div>
-</section>
-
-<section id="admin" class="section">
-  <div class="section-title"><h2>⚙ Admin Dashboard</h2><span class="pill">CONTROL CENTER</span></div>
-  <div class="notice">Admin အဖြစ် သတ်မှတ်ထားသော Firebase Auth UID များသာ ဤနေရာကို အသုံးပြုနိုင်သည်။ Google Login ဝင်ထားခြင်းတစ်ခုတည်းဖြင့် Admin မဖြစ်ပါ။ admins/{UID} = true လိုအပ်သည်။</div>
-  <div class="adminnav">
-    <button class="btn secondary" data-admin-tab="overview">📊 အကျဉ်းချုပ်</button>
-    <button class="btn secondary" data-admin-tab="lessons">📚 သင်ခန်းစာ</button>
-    <button class="btn secondary" data-admin-tab="products">🛍 ပစ္စည်း</button>
-    <button class="btn secondary" data-admin-tab="requests">📝 သင်တန်းလျှောက်လွှာ</button>
-    <button class="btn secondary" data-admin-tab="orders">📦 အော်ဒါ</button>
-  </div>
-  <div id="adminContent"><div class="loading-box"><div class="spinner"></div>ဖွင့်နေသည်…</div></div>
-</section>
-<div class="foot">AI VIDEO CLASS • Learn something new every day<br>Support: <a href="https://t.me/zypher998" target="_blank" rel="noopener">@zypher998</a></div>
 </div>
 
-<div class="modal" id="modal"><div class="modalbox"><div class="split"><h3 id="modalTitle" style="margin:0">အသေးစိတ်</h3><button class="btn secondary" id="closeModal" style="padding:6px 12px">✕</button></div><div id="modalBody"></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <button class="back-btn" id="backBtn" title="Home">←</button>
+      <div class="logo-orb">S</div>
+      <div class="brand">SHWE_WIN://V3</div>
+    </div>
+    <div class="header-right">
+      <button class="theme-btn" id="themeBtn" title="Theme">◈</button>
+      <div class="tag">NEURAL · AI</div>
+    </div>
+  </header>
 
+  <!-- HOME -->
+  <div class="page active" id="pageHome">
+    <div class="home-hero">
+      <div class="home-badge">[ FIREBASE CLOUD SYNC ]</div>
+      <div class="home-title">TRX WINGO AI</div>
+      <button class="play-cta" id="goPlayBtn">🚀 TRX PLAY </button>
+    </div>
+  </div>
+
+  <!-- TRX PLAY -->
+  <div class="page" id="pagePlay">
+    <section class="hero">
+      <div class="eyebrow">NEURAL AI ENGINE</div>
+      <div class="period" id="period">DATA တွက်ချက်နေသည်..</div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="track" cx="120" cy="120" r="110"/>
+          <circle class="progress" id="ringProgress" cx="120" cy="120" r="110"/>
+        </svg>
+        <div class="ring-center">
+          <div class="round-label">PREDICTION</div>
+          <div id="pickContainer"><div class="pick wait" id="pick">WAIT</div></div>
+          <div class="timer" id="timer">01:00</div>
+          <div class="timer-caption">NEXT ROUND IN</div>
+        </div>
+      </div>
+      <div class="pred-meta" id="pickSub">နောက်ဆုံး ၁၀ ပွဲကို AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာမည်</div>
+      <div class="confidence"><span id="confidenceBar"></span></div>
+    </section>
+
+    <div class="terminal-pill">
+      <span>API: <b id="apiStatus">CONNECTING</b></span>
+      <span>LAST: <b id="lastResult">—</b></span>
+      <span>NET: <b id="statusText">Connecting...</b></span>
+    </div>
+
+    <section class="panel">
+      <div class="panelhead"><b>RESULT HISTORY</b><span class="muted" id="historyCount">0 rounds</span></div>
+      <div class="history" id="history"><div class="empty">Result မရသေးပါ</div></div>
+    </section>
+    <p class="muted" style="text-align:center;margin:10px 4px">လောဘကိုထိန်းချုပ်ကစားပါ</p>
+  </div>
+
+  <!-- GAME FULLSCREEN -->
+  <div class="page" id="pageResult">
+    <div class="game-shell">
+      <div class="game-topbar">
+        <span class="game-status"><i></i> SHWE 555 · LIVE GAME</span>
+        <a class="game-open-btn" href="https://www.shwe555.com/#/register?invitationCode=54742108049" target="_blank" rel="noopener">↗ NEW TAB</a>
+      </div>
+      <div class="game-frame-wrap">
+        <div class="game-frame-loader" id="gameLoader">
+          <div class="spin-dots"></div>
+          <span>LOADING GAME...</span>
+        </div>
+        <iframe id="gameFrame" class="game-frame" src="https://www.shwe555.com/#/register?invitationCode=54742108049" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="pageSettings">
+    <div class="res-card">
+      <div class="panelhead"><b>⚙️ SETTINGS & ADMIN</b><span class="uid-badge" id="roleBadge">USER</span></div>
+      <div class="muted" id="settingsInfo">UID စီမံခန့်ခွဲမှု</div>
+      <div id="adminSection" style="display:none;margin-top:12px">
+        <div class="input-group">
+          <label>NEW USER UID</label>
+          <input type="text" id="newUidInput" placeholder="123456">
+        </div>
+        <button class="btn-neon" id="approveUidBtn">✅ AUTHORIZE UID</button>
+        <div style="margin-top:12px;font-size:10px;color:var(--gold);font-weight:800">AUTHORIZED UIDS (REVOKE)</div>
+        <div id="uidList"></div>
+      </div>
+      <button class="nav-btn" id="logoutBtn" style="width:100%;margin-top:14px;color:var(--red);border-color:rgba(255,51,85,0.45)">🚪 LOGOUT</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" id="navHome">🏠 HOME</button>
+    <button class="nav-btn" id="navResult">🎮 GAME</button>
+    <button class="nav-btn" id="navSettings">⚙️ SETTING</button>
+  </div>
+</nav>
+
+<!-- ===== REDESIGNED HOLOGRAM LOCKING + WIN/LOSE VERIFY OVERLAY ===== -->
+<div class="urgent-screen" id="urgentScreen">
+  <div class="holo-frame">
+    <div class="urgent-label">LOCKING PERIOD SIGNAL</div>
+    <div class="lock-boxes">
+      <div class="lock-box" id="lockM1">0</div>
+      <div class="lock-box" id="lockM2" >0</div>
+      <div class="lock-colon">:</div>
+      <div class="lock-box" id="lockS1">1</div>
+      <div class="lock-box" id="lockS2">0</div>
+    </div>
+    <div class="lock-sub" id="lockSubText">Draw finalizing in 10 seconds...</div>
+
+    <!-- LAST ROUND WIN / LOSE VERIFICATION -->
+    <div class="verify-card" id="verifyCard">
+      <div class="verify-title" id="verifyTitle">LAST ROUND VERIFICATION</div>
+      <div class="verify-badge" id="verifyBadge">WAIT</div>
+      <div class="verify-detail" id="verifyDetail">AI : —  |  REAL : —</div>
+    </div>
+
+    <div class="urgent-pick-line" id="urgentPick"></div>
+    <a class="join-tg-btn" href="https://t.me/zyphermoney" target="_blank" rel="noopener">➤ JOIN TELEGRAM</a>
+  </div>
+</div>
+
+<!-- ===== FIREBASE SDK (COMPAT FOR GITHUB / STATIC HTML) ===== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
 <script>
+(()=>{
+'use strict';
+const API='https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json';
+const ADMIN_UID='108049';
+const GAME_URL='https://www.shwe555.com/#/register?invitationCode=54742108049';
+const $=id=>document.getElementById(id);
+const CIRC=2*Math.PI*110;
+
+/* ================= FIREBASE INITIALIZATION ================= */
 const firebaseConfig = {
   apiKey: "AIzaSyAou0HLlJEhcarQw0FocghOPw9AAMsZlq8",
   authDomain: "mm-golden-game.firebaseapp.com",
@@ -495,696 +457,428 @@ const firebaseConfig = {
   appId: "1:502185650154:web:8419088df32a6e29a57493",
   measurementId: "G-3K0MEYCQQP"
 };
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.database(), storage=firebase.storage();
-
-// Admin emails (auto admin) — Firebase admins/{UID}=true လည်း အလုပ်လုပ်မယ်
-const ADMIN_EMAILS = ['thethninwai404306@gmail.com', 'nn3919782@gmail.com'];
-
-let currentUser=null, isAdmin=false, approved=false, enrollStatus='none';
-let completed={}, lessons=[], products=[], adminTab='overview';
-
-const $=id=>document.getElementById(id);
-function toast(msg, dur=3200){
-  const t=$('toast');t.innerHTML=msg;t.classList.add('show');
-  clearTimeout(t._tid);
-  t._tid=setTimeout(()=>t.classList.remove('show'), dur);
-}
-function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showPage(id){
-  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
-  $(id)?.classList.add('active');
-  $('menu').classList.remove('show');
-  if(id==='lessons') renderLessons();
-  if(id==='shop') renderProducts();
-  if(id==='admin') renderAdmin();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showPage(b.dataset.goto));
-$('menuBtn').onclick=()=>$('menu').classList.toggle('show');
-$('closeModal').onclick=()=>$('modal').classList.remove('show');
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
-function openModal(title,html){
-  $('modalTitle').textContent=title;
-  $('modalBody').innerHTML=html;
-  $('modal').classList.add('show');
-}
-function requireLogin(){
-  if(!currentUser){toast('အရင်ဆုံး အကောင့်ဝင်ပါ။');showPage('account');return false}
-  return true;
-}
-async function uploadFile(file,path){
-  if(!file) return '';
-  const ref=storage.ref().child(path+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_'));
-  const snap=await ref.put(file);
-  return await snap.ref.getDownloadURL();
-}
-
-// UID copy helper
-$('copyUidBtn').onclick=async()=>{
-  const txt=currentUser?.uid||'';
-  if(!txt) return;
-  try{
-    await navigator.clipboard.writeText(txt);
-    toast('✅ UID Copy ကူးပြီးပါပြီ။');
-  }catch(e){
-    const ta=document.createElement('textarea');
-    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');toast('✅ UID Copy ကူးပြီးပါပြီ။')}
-    catch(err){toast('UID ကို ဖိနှိပ်ပြီး ကိုယ်တိုင် Copy ကူးပါ။')}
-    ta.remove();
+let db=null;
+try{
+  if(typeof firebase!=='undefined'){
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.database();
   }
-};
+}catch(e){ console.warn('Firebase init warning:',e); }
 
-async function loadData(){
-  try{
-    const [ls,ps]=await Promise.all([db.ref('lessons').once('value'), db.ref('products').once('value')]);
-    lessons=Object.entries(ls.val()||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||0)-(b.order||0));
-    products=Object.entries(ps.val()||{}).map(([id,v])=>({id,...v}));
-    renderLessons();renderProducts();
-  }catch(e){
-    console.error('loadData',e);
-    toast('Firebase data မဖတ်နိုင်ပါ: '+e.message,4500);
-    $('lessonList').innerHTML='<div class="card"><p class="muted">ဒေတာဖတ်ရာတွင် ပြဿနာရှိနေပါသည်။ Database Rules ကို စစ်ဆေးပါ။</p></div>';
-    $('productList').innerHTML='';
-  }
-}
-
-async function refreshUser(){
-  if(!currentUser) return;
-  try{
-    // Admin check
-    let isAdminByDb=false;
-    try{
-      const ad=await db.ref('admins/'+currentUser.uid).once('value');
-      isAdminByDb = ad.val()===true;
-    }catch(adminErr){
-      console.warn('admin check failed:',adminErr);
-    }
-    const email=(currentUser.email||'').toLowerCase();
-    const isAdminByEmail = ADMIN_EMAILS.includes(email);
-    isAdmin = isAdminByDb || isAdminByEmail;
-
-    // Enrollment & Progress
-    let ev={}, co={};
-    try{
-      const en=await db.ref('enrollments/'+currentUser.uid).once('value');
-      ev=en.val()||{};
-    }catch(e){console.warn('enrollment read failed:',e)}
-    try{
-      const pr=await db.ref('progress/'+currentUser.uid).once('value');
-      co=pr.val()||{};
-    }catch(e){console.warn('progress read failed:',e)}
-
-    enrollStatus = ev.status || 'none';
-    approved = enrollStatus==='approved';
-    completed = co;
-
-    // Profile save (best-effort)
-    try{
-      await db.ref('users/'+currentUser.uid).update({
-        email:currentUser.email||'',
-        displayName:currentUser.displayName||'',
-        photoURL:currentUser.photoURL||'',
-        provider:(currentUser.providerData||[]).map(p=>p.providerId).join(',')||'unknown',
-        lastSeen:firebase.database.ServerValue.TIMESTAMP
-      });
-    }catch(e){console.warn('profile save failed:',e)}
-
-    // UI updates
-    $('adminMenu').classList.toggle('hidden',!isAdmin);
-    $('authPanel').classList.add('hidden');
-    $('userPanel').classList.remove('hidden');
-    $('userEmail').textContent=currentUser.displayName||currentUser.email||'အသုံးပြုသူ';
-    $('currentUid').textContent=currentUser.uid;
-    $('userPhoto').src=currentUser.photoURL||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Ccircle cx=%2224%22 cy=%2224%22 r=%2224%22 fill=%22%bd8526%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2224%22 fill=%22%2317120a%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E';
-    $('userRole').innerHTML = isAdmin
-      ? '<span class="pill green">👑 Administrator</span>'
-      : approved
-        ? '<span class="pill green">✓ သင်တန်းခွင့်ပြုထားသည်</span>'
-        : enrollStatus==='pending'
-          ? '<span class="pill">⏳ ခွင့်ပြုချက် စောင့်ဆိုင်းနေသည်</span>'
-          : enrollStatus==='rejected'
-            ? '<span class="pill red">✕ ပယ်ဖျက်ခံထားရသည်</span>'
-            : '<span class="pill">ပုံမှန်အသုံးပြုသူ</span>';
-
-    const hasPassword=(currentUser.providerData||[]).some(p=>p.providerId==='password');
-    $('linkEmailBox').classList.toggle('hidden',hasPassword);
-    if(!hasPassword && currentUser.email) $('linkEmail').value=currentUser.email;
-
-    renderLessons();
-  }catch(e){
-    console.error('refreshUser error',e);
-    toast('အကောင့်အချက်အလက် မဖတ်နိုင်ပါ - '+(e.message||''),4500);
-  }
-}
-
-// ---------- AUTH ----------
-const googleProvider=new firebase.auth.GoogleAuthProvider();
-googleProvider.setCustomParameters({prompt:'select_account'});
-$('googleBtn').onclick=async()=>{
-  try{
-    $('googleBtn').disabled=true;
-    await auth.signInWithPopup(googleProvider);
-    toast('Google အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ။');
-  }catch(e){
-    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){
-      try{await auth.signInWithRedirect(googleProvider)}catch(err){toast(err.message)}
-    }else if(e.code==='auth/popup-closed-by-user'){toast('Google Login ကို ပိတ်လိုက်ပါပြီ။')}
-    else{toast('Google Login မအောင်မြင်ပါ: '+e.message,4500)}
-  }finally{$('googleBtn').disabled=false}
-};
-auth.getRedirectResult().catch(e=>toast('Google Login Error: '+e.message));
-function authErrorMessage(e){
-  const m={
-    'auth/invalid-credential':'Email သို့မဟုတ် Password မှားနေသည်၊ သို့မဟုတ် ဒီ Email အတွက် Password အကောင့် မရှိသေးပါ။ Google နဲ့ဝင်ပြီး Email/Password ချိတ်ဆက်ပါ။',
-    'auth/user-not-found':'ဒီ Email နဲ့ အကောင့်မတွေ့ပါ။ အကောင့်အသစ်ဖွင့်ပါ။',
-    'auth/wrong-password':'Password မှားနေပါတယ်။',
-    'auth/email-already-in-use':'ဒီ Email အကောင့်ရှိပြီးသားပါ။ Google နဲ့ဝင်ထားရင် အကောင့်ထဲက Email/Password ချိတ်ရန်ကို သုံးပါ။',
-    'auth/weak-password':'Password အနည်းဆုံး ၆ လုံးထားပါ။',
-    'auth/operation-not-allowed':'Firebase Authentication ထဲမှာ Email/Password ကို Enable လုပ်ပါ။',
-    'auth/unauthorized-domain':'Firebase Authentication → Settings → Authorized domains ထဲမှာ ngthuhtun.github.io ထည့်ပါ။',
-    'auth/account-exists-with-different-credential':'ဒီ Email ကို အခြား Login နည်းလမ်းနဲ့ အသုံးပြုထားပြီးသားပါ။ အရင်အသုံးပြုခဲ့တဲ့နည်းလမ်းနဲ့ ဝင်ပြီး အကောင့်ချိတ်ဆက်ပါ။'
-  };
-  return m[e.code]||e.message||'Login မအောင်မြင်ပါ။';
-}
-$('signupBtn').onclick=async()=>{
-  try{
-    const email=$('email').value.trim(),pw=$('password').value;
-    if(!email) throw Error('Email ထည့်ပေးပါ။');
-    if(pw.length<6) throw Error('Password အနည်းဆုံး ၆ လုံးရှိရပါမယ်။');
-    await auth.createUserWithEmailAndPassword(email,pw);
-    toast('အကောင့်ဖွင့်ပြီးပါပြီ။');
-  }catch(e){toast(authErrorMessage(e),4500)}
-};
-$('loginBtn').onclick=async()=>{
-  try{
-    const email=$('email').value.trim(),pw=$('password').value;
-    if(!email||!pw) throw Error('Email နဲ့ Password ဖြည့်ပေးပါ။');
-    await auth.signInWithEmailAndPassword(email,pw);
-  }catch(e){toast(authErrorMessage(e),4500)}
-};
-$('linkEmailBtn').onclick=async()=>{
-  try{
-    if(!currentUser) throw Error('အရင် Google နဲ့ Login ဝင်ပါ။');
-    const email=$('linkEmail').value.trim(),pw=$('linkPassword').value;
-    if(!email||!pw) throw Error('Email နဲ့ Password ဖြည့်ပါ။');
-    if(email.toLowerCase()!==(currentUser.email||'').toLowerCase()) throw Error('Google အကောင့်နဲ့ တူညီတဲ့ Email ကိုသာ ချိတ်နိုင်ပါတယ်။');
-    if(pw.length<6) throw Error('Password အနည်းဆုံး ၆ လုံးရှိရပါမယ်။');
-    const credential=firebase.auth.EmailAuthProvider.credential(email,pw);
-    await currentUser.linkWithCredential(credential);
-    await currentUser.reload();
-    currentUser=auth.currentUser;
-    toast('Google နဲ့ Email/Password ကို ချိတ်ဆက်ပြီးပါပြီ။');
-    await refreshUser();
-    $('linkPassword').value='';
-  }catch(e){toast(authErrorMessage(e),4500)}
-};
-$('logoutBtn').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async u=>{
-  currentUser=u; isAdmin=false; approved=false; completed={}; enrollStatus='none';
-  if(u){
-    await refreshUser();
-  }else{
-    $('authPanel').classList.remove('hidden');
-    $('userPanel').classList.add('hidden');
-    $('adminMenu').classList.add('hidden');
-  }
-  renderLessons();
+/* THEME SWITCHER */
+const THEMES=['green','cyan','pink','gold'];
+let themeIdx=0;
+$('themeBtn').addEventListener('click',()=>{
+  themeIdx=(themeIdx+1)%THEMES.length;
+  document.body.setAttribute('data-theme',THEMES[themeIdx]);
 });
 
-// ---------- ENROLLMENT (Screenshot မလိုအပ်အောင် ပြင်ဆင်ပြီး) ----------
-$('applyBtn').onclick=()=>{
-  if(!requireLogin()) return;
-  if(enrollStatus==='pending'){
-    openModal('⏳ စောင့်ဆိုင်းနေပါသည်',
-      `<div class="notice gold-notice">
-        သင့်လျှောက်လွှာကို Admin စစ်ဆေးနေပါသည်။<br>
-        ခွင့်ပြုချက်ရပြီးပါက သင်ခန်းစာများ အလိုအလျောက် ပေါ်လာပါမည်။<br><br>
-        <b>အချိန်ကြာမြင့်ပါက @zypher998 ကို ဆက်သွယ်ပါ။</b>
-      </div>
-      <a class="btn" href="https://t.me/zypher998" target="_blank" rel="noopener" style="width:100%">📱 @zypher998 ဆက်သွယ်ရန်</a>`
-    );
-    return;
-  }
-  openModal('သင်တန်းလျှောက်ရန်',`
-    <div class="notice gold-notice">
-      KPay — 09979646972 (Naung Thu Tun)<br>
-      WavePay — 09769797203<br>
-      <b class="gold" style="font-size:16px">သင်တန်းကြေး 20,000 Ks</b>
-    </div>
-    <div class="field"><label>ငွေလွှဲအမည်</label><input id="payName" placeholder="ငွေလွှဲခဲ့သည့်အမည်"></div>
-    <div class="field"><label>ငွေလွှဲခဲ့သော ဖုန်းနံပါတ်</label><input id="payPhone" placeholder="09xxxxxxxxx"></div>
-    <div class="field"><label>Transaction ID / ငွေလွှဲအမှတ်</label><input id="payTxn" placeholder="Transaction ID"></div>
-    <div class="field"><label>Screenshot (မဖြစ်မနေ မလိုအပ်ပါ)</label><input id="payProof" type="file" accept="image/*"></div>
-    <button class="btn" id="sendEnroll" style="width:100%;margin-top:8px">📤 လျှောက်လွှာပို့မည်</button>
-  `);
-  $('sendEnroll').onclick=async()=>{
-    try{
-      const name=$('payName').value.trim();
-      const phone=$('payPhone').value.trim();
-      const txn=$('payTxn').value.trim();
-      const file=$('payProof').files[0];
-      if(!name||!phone||!txn) throw Error('အမည်၊ ဖုန်းနံပါတ်နှင့် Transaction ID ထည့်ပေးပါ။');
-      
-      $('sendEnroll').disabled=true;
-      $('sendEnroll').textContent='ပို့နေသည်…';
-      
-      let proof='';
-      if(file){
-        proof=await uploadFile(file,'payment-proofs/'+currentUser.uid);
+/* ================= FIREBASE + LOCAL HYBRID UID AUTH ================= */
+let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['108049'];
+const saveUids=()=>localStorage.setItem('shwe_uids_v3',JSON.stringify(approvedUids));
+let currentUid=localStorage.getItem('shwe_uid_v3')||'';
+
+// Sync approved UIDs from Firebase Realtime Database
+function syncUidsFromFirebase(){
+  if(!db)return;
+  db.ref('approved_uids').on('value',snap=>{
+    const val=snap.val();
+    if(val && typeof val==='object'){
+      approvedUids=Object.keys(val);
+      if(!approvedUids.includes(ADMIN_UID))approvedUids.unshift(ADMIN_UID);
+      saveUids();
+      renderSettings();
+      // If currently logged in user was revoked -> force logout
+      if(currentUid && currentUid!==ADMIN_UID && !approvedUids.includes(currentUid)){
+        alert('သင့် UID ကို Admin မှ ခွင့်ပြုချက် ပြန်ဖြုတ်လိုက်ပါပြီ');
+        $('logoutBtn').click();
       }
-
-      await db.ref('enrollments/'+currentUser.uid).set({
-        uid:currentUser.uid, email:currentUser.email||'',
-        name, phone, txn, proof, status:'pending', amount:20000,
-        createdAt:firebase.database.ServerValue.TIMESTAMP
-      });
-      enrollStatus='pending'; approved=false;
-      $('modal').classList.remove('show');
-      renderLessons();
-      openModal('✅ လျှောက်လွှာ ပို့ပြီးပါပြီ',
-        `<div class="notice gold-notice" style="font-size:15px;line-height:1.9">
-          <b>Admin ခွင့်ပြုချက်ကို စောင့်ပါ။</b><br>
-          သင့်လျှောက်လွှာကို လက်ခံရရှိပါပြီ။ Admin စစ်ဆေးအတည်ပြုပြီးပါက သင်ခန်းစာများ အလိုအလျောက် ပေါ်လာပါမည်။<br><br>
-          <b>⏳ အချိန်ကြာမြင့်ပါက @zypher998 ကို ဆက်သွယ်ပါ။</b>
-        </div>
-        <a class="btn" href="https://t.me/zypher998" target="_blank" rel="noopener" style="width:100%">📱 @zypher998 ဆက်သွယ်ရန်</a>
-        <button class="btn secondary" id="closeAfterEnroll" style="width:100%;margin-top:8px">ပိတ်မည်</button>`
-      );
-      $('closeAfterEnroll').onclick=()=>$('modal').classList.remove('show');
-    }catch(e){
-      toast(e.message,4500);
-      $('sendEnroll').disabled=false;
-      $('sendEnroll').textContent='📤 လျှောက်လွှာပို့မည်';
+    } else {
+      // Initialize admin node
+      db.ref('approved_uids/'+ADMIN_UID).set(true);
     }
-  };
+  });
+}
+
+let pct=0;
+const loadTimer=setInterval(()=>{
+  pct+=5; if(pct>10)pct=10;
+  $('loaderFill').style.width=pct+'%';
+  $('loaderPct').textContent=pct+'%';
+  if(pct>=10){
+    clearInterval(loadTimer);
+    $('loaderStatus').textContent='AUTH REQUIRED';
+    $('authFields').classList.add('show');
+    syncUidsFromFirebase();
+    if(currentUid && (currentUid===ADMIN_UID || approvedUids.includes(currentUid))){
+      unlockApp();
+    }
+  }
+},35);
+
+function unlockApp(){
+  $('gateOverlay').classList.add('hidden');
+  refresh();
+}
+
+$('loginBtn').addEventListener('click',()=>{
+  const uid=$('uidInput').value.trim();
+  if(!uid) return;
+  if(uid===ADMIN_UID || approvedUids.includes(uid)){
+    currentUid=uid;
+    localStorage.setItem('shwe_uid_v3',uid);
+    $('authMsg').textContent='ACCESS GRANTED';
+    $('authMsg').style.color='var(--accent)';
+    setTimeout(unlockApp,300);
+  } else {
+    $('authMsg').textContent='ACCESS DENIED · UID NOT AUTHORIZED';
+    $('authMsg').style.color='var(--red)';
+  }
+});
+
+/* ================= NAVIGATION ================= */
+let inPlayMode=false;
+let gameLoadedOnce=false;
+
+function setPage(page){
+  $('pageHome').classList.toggle('active',page==='home');
+  $('pagePlay').classList.toggle('active',page==='play');
+  $('pageResult').classList.toggle('active',page==='result');
+  $('pageSettings').classList.toggle('active',page==='settings');
+
+  $('navHome').classList.toggle('active',page==='home');
+  $('navResult').classList.toggle('active',page==='result');
+  $('navSettings').classList.toggle('active',page==='settings');
+
+  $('backBtn').classList.toggle('show',page!=='home');
+
+  if(page==='play') refresh();
+  if(page==='result'){
+    if(!gameLoadedOnce){
+      gameLoadedOnce=true;
+      $('gameFrame').src=GAME_URL;
+      setTimeout(()=>$('gameLoader').classList.add('hide'),900);
+    }
+  }
+  if(page==='settings') renderSettings();
+}
+
+$('navHome').addEventListener('click',()=>{
+  if(inPlayMode) setPage('play');
+  else setPage('home');
+});
+$('navResult').addEventListener('click',()=>setPage('result'));
+$('navSettings').addEventListener('click',()=>setPage('settings'));
+
+$('goPlayBtn').addEventListener('click',()=>{
+  inPlayMode=true;
+  setPage('play');
+});
+$('backBtn').addEventListener('click',()=>{
+  inPlayMode=false;
+  setPage('home');
+});
+
+/* SETTINGS & ADMIN (CLOUD + LOCAL REVOKE) */
+function renderSettings(){
+  const isAdmin=currentUid===ADMIN_UID;
+  $('roleBadge').textContent=isAdmin?'ADMIN':'USER';
+  $('roleBadge').className='uid-badge'+(isAdmin?' admin':'');
+  $('settingsInfo').textContent='UID: '+currentUid;
+  $('adminSection').style.display=isAdmin?'block':'none';
+  if(isAdmin){
+    $('uidList').innerHTML=approvedUids.map(u=>
+      `<div class="uid-item"><span><b>${u}</b>${u===ADMIN_UID?' 👑':''}</span>
+      ${u===ADMIN_UID
+        ? '<span class="uid-badge admin">MASTER</span>'
+        : `<button class="btn-mini" onclick="window.revokeUid('${u}')">REVOKE</button>`}</div>`
+    ).join('');
+  }
+}
+window.revokeUid=(uid)=>{
+  if(uid===ADMIN_UID)return;
+  approvedUids=approvedUids.filter(u=>u!==uid);
+  saveUids();
+  if(db) db.ref('approved_uids/'+uid).remove();
+  renderSettings();
+  alert('UID '+uid+' ကို ခွင့်ပြုချက်မှ ပြန်ဖြုတ်လိုက်ပါပြီ');
 };
+$('approveUidBtn').addEventListener('click',()=>{
+  if(currentUid!==ADMIN_UID)return;
+  const newUid=$('newUidInput').value.trim();
+  if(!newUid){alert('UID ထည့်ပါ');return;}
+  if(approvedUids.includes(newUid)){alert('ဤ UID ခွင့်ပြုပြီးဖြစ်သည်');return;}
+  approvedUids.push(newUid); saveUids();
+  if(db) db.ref('approved_uids/'+newUid).set(true);
+  $('newUidInput').value=''; renderSettings();
+  alert('UID '+newUid+' ကို ခွင့်ပြုလိုက်ပါပြီ');
+});
+$('logoutBtn').addEventListener('click',()=>{
+  localStorage.removeItem('shwe_uid_v3'); currentUid='';
+  $('gateOverlay').classList.remove('hidden');
+  $('uidInput').value=''; $('authMsg').textContent='';
+  pct=0; $('loaderFill').style.width='0%'; $('loaderPct').textContent='0%';
+  $('authFields').classList.add('show');
+  inPlayMode=false;
+  setPage('home');
+});
 
-// ---------- LESSONS ----------
-function renderLessons(){
-  const list=$('lessonList'); if(!list) return;
-  const canSee = approved||isAdmin;
+/* ================= IMPROVED AI ENGINE ================= */
+function smartAnalyse(data){
+  const recent10 = data.slice(0,10).reverse();
+  if(recent10.length < 8) return null;
 
-  const enrollStateEl=$('enrollState');
-  enrollStateEl.className='pill '+(isAdmin?'green':approved?'green':enrollStatus==='pending'?'':enrollStatus==='rejected'?'red':'');
-  enrollStateEl.textContent = isAdmin ? '👑 ADMIN'
-    : approved ? '✓ ခွင့်ပြုထားသည်'
-    : enrollStatus==='pending' ? '⏳ စောင့်ဆိုင်းနေသည်'
-    : enrollStatus==='rejected' ? '✕ ပယ်ဖျက်ခံရသည်'
-    : 'ငွေပေးသွင်းရန်';
+  const y = recent10.map(x => x.side==='BIG' ? 1 : 0);
+  const nums = recent10.map(x => (x.n - 4.5)/4.5);
 
-  const enrollCard=$('enrollCard');
-  enrollCard.classList.toggle('hidden', canSee);
+  const bigCount = y.reduce((a,b)=>a+b,0);
+  const smallCount = y.length - bigCount;
+  const bigRatio = bigCount / y.length;
 
-  const pendingNotice=$('pendingNotice'), rejectNotice=$('rejectNotice'), applyBtn=$('applyBtn');
-  pendingNotice.classList.toggle('hidden', enrollStatus!=='pending');
-  rejectNotice.classList.toggle('hidden', enrollStatus!=='rejected');
-
-  if(enrollStatus==='pending'){
-    applyBtn.textContent='⏳ ခွင့်ပြုချက် စောင့်ဆိုင်းနေသည်';
-    applyBtn.classList.add('secondary');
-    applyBtn.classList.add('btn');
-  }else if(enrollStatus==='rejected'){
-    applyBtn.textContent='🔄 ပြန်လည်လျှောက်ထားရန်';
-    applyBtn.classList.remove('secondary');
-  }else{
-    applyBtn.textContent='💳 ပေးသွင်းပါ / သင်တန်းလျှောက်ရန်';
-    applyBtn.classList.remove('secondary');
+  const lastY = y[y.length-1];
+  let streak = 1;
+  for(let i=y.length-2;i>=0;i--){
+    if(y[i]===lastY) streak++; else break;
   }
 
-  $('lessonProgress').classList.toggle('hidden', !canSee);
-
-  if(!canSee){
-    if(enrollStatus==='pending'){
-      list.innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center;padding:36px 20px">
-        <div style="font-size:44px;margin-bottom:8px">⏳</div>
-        <h3 style="color:var(--gold2);margin:4px 0">Admin ခွင့်ပြုချက်ကို စောင့်ဆိုင်းနေပါသည်</h3>
-        <p class="muted">သင့်လျှောက်လွှာကို လက်ခံရရှိပြီးပါပြီ။ Admin စစ်ဆေးအတည်ပြုပြီးပါက သင်ခန်းစာများ အလိုအလျောက် ပေါ်လာပါမည်။</p>
-        <p class="muted">အချိန်ကြာမြင့်ပါက <a href="https://t.me/zypher998" target="_blank" rel="noopener">@zypher998</a> ကို ဆက်သွယ်ပါ။</p>
-      </div>`;
-    }else if(enrollStatus==='rejected'){
-      list.innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center;padding:36px 20px">
-        <div style="font-size:44px;margin-bottom:8px">❌</div>
-        <h3 style="color:var(--red);margin:4px 0">လျှောက်လွှာ ပယ်ဖျက်ခံထားရသည်</h3>
-        <p class="muted">အကြောင်းရင်းကို Admin ထံမှ မေးမြန်းပြီး ပြန်လည်လျှောက်ထားနိုင်ပါသည်။</p>
-        <p class="muted"><a href="https://t.me/zypher998" target="_blank" rel="noopener">@zypher998</a> ကို ဆက်သွယ်ပါ။</p>
-      </div>`;
-    }else{
-      list.innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center;padding:36px 20px">
-        <div style="font-size:44px;margin-bottom:8px">🔒</div>
-        <h3 style="margin:4px 0">သင်ခန်းစာများ ပိတ်ထားပါသည်</h3>
-        <p class="muted">သင်ခန်းစာများကို ကြည့်ရှုရန် သင်တန်းကြေးပေးသွင်းပြီး Admin ခွင့်ပြုချက်ရယူပါ။</p>
-      </div>`;
+  let sameAfter=0, diffAfter=0;
+  for(let i=1;i<data.length-1;i++){
+    const cur = data[i].side==='BIG'?1:0;
+    const prev = data[i-1].side==='BIG'?1:0;
+    if(cur===lastY){
+      if(prev===lastY) sameAfter++; else diffAfter++;
     }
-    return;
+  }
+  const transTotal = sameAfter + diffAfter;
+  const followProb = transTotal>0 ? sameAfter/transTotal : 0.5;
+
+  let scoreBIG = 0;
+  let scoreSMALL = 0;
+
+  if(bigRatio > 0.65) scoreSMALL += (bigRatio - 0.5) * 2.2;
+  else if(bigRatio < 0.35) scoreBIG += (0.5 - bigRatio) * 2.2;
+  else {
+    scoreBIG += (bigRatio - 0.5) * 1.2;
+    scoreSMALL += (0.5 - bigRatio) * 1.2;
   }
 
-  const done=lessons.filter(x=>completed[x.id]).length;
-  $('progressText').textContent=done+' / '+(lessons.length||5);
-  $('progressBar').style.width=((lessons.length?done/lessons.length:0)*100)+'%';
+  if(streak >= 3){
+    const revWeight = Math.min(2.0, (streak - 2) * 0.75);
+    if(lastY === 1) scoreSMALL += revWeight;
+    else scoreBIG += revWeight;
+  } else {
+    if(lastY === 1) scoreBIG += (followProb - 0.5) * 1.4;
+    else scoreSMALL += (followProb - 0.5) * 1.4;
+  }
 
-  list.innerHTML=lessons.map((l,i)=>{
-    const unlocked=isAdmin||i===0||!!completed[lessons[i-1]?.id];
-    const isDone=!!completed[l.id];
-    const statusPill=isDone?'<span class="pill green">✓ ပြီးဆုံး</span>'
-      :unlocked?'<span class="pill">🔓 ဖွင့်နိုင်</span>'
-      :'<span class="pill red">🔒 ပိတ်ထား</span>';
-    return `<div class="card">
-      <div class="lesson-row">
-        <div class="lesson-main">
-          <div class="num">${i+1}</div>
-          <div><span class="tag">LESSON ${i+1}</span><h3>${safe(l.title||'သင်ခန်းစာ')}</h3></div>
-        </div>
-        ${statusPill}
-      </div>
-      <p class="muted" style="margin:12px 0">${safe(l.description||'')}</p>
-      <button class="btn ${unlocked?'':'secondary'}" ${unlocked?'':'disabled'} onclick="openLesson('${l.id}')" style="width:100%">
-        ${isDone?'🔄 ပြန်လေ့လာရန်':unlocked?'▶ သင်ခန်းစာဖွင့်ရန်':'🔒 ပိတ်ထားသည်'}
-      </button>
+  let switches = 0;
+  for(let i=1;i<y.length;i++) if(y[i]!==y[i-1]) switches++;
+  const altRate = switches / (y.length - 1);
+  if(altRate >= 0.7){
+    if(lastY===1) scoreSMALL += 0.9; else scoreBIG += 0.9;
+  }
+
+  const avgNorm = nums.reduce((a,b)=>a+b,0)/nums.length;
+  if(avgNorm > 0.15) scoreSMALL += avgNorm * 0.8;
+  else if(avgNorm < -0.15) scoreBIG += (-avgNorm) * 0.8;
+
+  const diff = scoreBIG - scoreSMALL;
+  const pick = diff >= 0 ? 'BIG' : 'SMALL';
+  const rawProb = 1 / (1 + Math.exp(-Math.abs(diff)*0.85));
+  const confidence = Math.min(78, Math.max(52, Math.round(52 + rawProb*26)));
+
+  return {
+    pick,
+    confidence,
+    big: bigCount,
+    small: smallCount,
+    streak,
+    patternName: streak>=4 ? 'Dragon Reversal' : (altRate>=0.7 ? 'Alternation' : 'Markov Neural')
+  };
+}
+
+/* CORE API ENGINE + FIREBASE ALWAYS-ON BACKGROUND SYNC */
+const predHistory=new Map();
+const settled=new Set();
+let busy=false,rows=[],prediction=null,targetIssue='',wins=0,losses=0;
+let revealTimeout=null;
+let lastVerifiedRound=null; // {issue, pred, actual, won}
+
+function issueOf(x){return String(x.issueNumber??x.issue??x.period??x.issue_no??x.drawIssue??'').trim()}
+function numberOf(x){
+  for(const k of ['number','result','openNumber','lotteryNumber','drawNumber','winNumber','code']){
+    const v=x[k];
+    if(v!==undefined&&v!==null&&/^\d+$/.test(String(v))){
+      const n=Number(v); if(n>=0&&n<=9)return n;
+    }
+  }
+  return null;
+}
+function side(n){return n>=5?'BIG':'SMALL'}
+function extract(json){
+  for(const a of [json?.data?.list,json?.data?.records,json?.data?.history,json?.data,json?.list,json?.records,json?.result]){
+    if(Array.isArray(a))return a;
+  }
+  return [];
+}
+function nextIssue(s){
+  if(/^\d+$/.test(s)){try{return (BigInt(s)+1n).toString()}catch(e){}}
+  return '';
+}
+function syncStatus(t,type=''){
+  $('statusText').textContent=t;
+  $('apiStatus').textContent=type==='ok'?'ONLINE':type==='err'?'ERROR':'WAIT';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* Firebase Background Sync (runs even without user logged in via timer) */
+function syncToFirebase(issue,pick,conf,actual){
+  if(!db)return;
+  try{
+    db.ref('ai_engine/status').set({
+      online:true,
+      last_update:new Date().toISOString(),
+      last_issue:issue||'',
+      pick:pick||'',
+      confidence:conf||0,
+      actual:actual||''
+    });
+  }catch(e){}
+}
+
+/* Prediction: reveal at 59s left (1s calculating spinner) */
+function preparePrediction(p,issue){
+  prediction=p;targetIssue=issue;
+  if(issue && p.pick) predHistory.set(issue,p.pick);
+
+  $('period').textContent='TARGET PERIOD · '+issue;
+  $('pickSub').textContent=p.patternName+' · BIG '+p.big+' / SMALL '+p.small+' · Prob '+p.confidence+'%';
+  $('confidenceBar').style.width=p.confidence+'%';
+
+  $('pickContainer').innerHTML='<div class="ai-spinner"><span class="spin-dots"></span>AI CALCULATING...</div>';
+
+  const now=Date.now();
+  const elapsed=(now%60000)/1000;
+  const left=60-elapsed;
+  // Reveal at 59s left
+  const delay=Math.max(150, Math.min(1100, (left-59)*1000));
+  if(revealTimeout)clearTimeout(revealTimeout);
+  revealTimeout=setTimeout(()=>{
+    $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
+  },delay);
+
+  syncToFirebase(issue,p.pick,p.confidence,'');
+}
+
+function renderHistory(){
+  $('historyCount').textContent=rows.length+' rounds';
+  $('history').innerHTML=rows.slice(0,10).map(r=>{
+    const pred=predHistory.get(r.issue);
+    let checkHtml='<span class="check none">—</span>';
+    if(pred){
+      const isWin=pred===r.side;
+      checkHtml=`<span class="check ${isWin?'win':'lose'}">${isWin?'✓':'✗'}</span>`;
+    }
+    return `<div class="item">
+      <span class="issue">${escapeHtml(r.issue||'—')}</span>
+      <span class="ball ${r.side.toLowerCase()}">${r.n}</span>
+      <b class="result ${r.side.toLowerCase()}">${r.side}</b>
+      ${checkHtml}
     </div>`;
-  }).join('') || '<div class="card" style="grid-column:1/-1">Admin က သင်ခန်းစာ မထည့်ရသေးပါ။</div>';
+  }).join('')||'<div class="empty">Result မရသေးပါ</div>';
 }
 
-window.openLesson=async id=>{
-  const idx=lessons.findIndex(x=>x.id===id),l=lessons[idx];
-  if(!l) return;
-  const unlocked=isAdmin||idx===0||!!completed[lessons[idx-1]?.id];
-  if(!unlocked){toast('အရင်သင်ခန်းစာကို ပြီးဆုံးအောင် လေ့လာပါ။');return}
-  let media='';
-  if(l.image) media+=`<img class="thumb" src="${safe(l.image)}" alt="lesson image">`;
-  if(l.video) media+=`<video class="media" controls src="${safe(l.video)}" style="margin-top:12px"></video>`;
-  openModal(l.title||'သင်ခန်းစာ',
-    `${media}
-    <div style="white-space:pre-wrap;line-height:1.9;margin:16px 0;font-size:15px">${safe(l.content||'')}</div>
-    ${l.link?`<p><a href="${safe(l.link)}" target="_blank" rel="noopener">🔗 သက်ဆိုင်ရာ Link ဖွင့်ရန်</a></p>`:''}
-    <button class="btn" id="finishLesson" style="width:100%;margin-top:8px">
-      ${completed[id]?'✓ ပြီးဆုံးထားသည်':'✓ ဒီသင်ခန်းစာ ပြီးဆုံးပါပြီ'}
-    </button>`
-  );
-  $('finishLesson').onclick=async()=>{
-    try{
-      await db.ref('progress/'+currentUser.uid+'/'+id).set(true);
-      completed[id]=true;
-      $('modal').classList.remove('show');
-      renderLessons();
-      toast('🎉 သင်ခန်းစာပြီးဆုံးပါပြီ။');
-    }catch(e){toast(e.message,4500)}
+function settle(actual){
+  if(!prediction||!targetIssue||settled.has(targetIssue))return;
+  settled.add(targetIssue);
+  const won=actual.side===prediction.pick;
+  if(won)wins++;else losses++;
+
+  lastVerifiedRound={
+    issue:actual.issue,
+    pred:prediction.pick,
+    actual:actual.side,
+    num:actual.n,
+    won
   };
-};
 
-// ---------- SHOP ----------
-function renderProducts(){
-  $('productList').innerHTML=products.map(p=>`
-    <div class="card">
-      ${p.image?`<img class="thumb" src="${safe(p.image)}">`:''}
-      <span class="tag">SHOP ITEM</span>
-      <h3>${safe(p.name||'ပစ္စည်း')}</h3>
-      <div class="gold" style="font-weight:900;font-size:22px">${safe(p.price||'ဈေးနှုန်းမဖော်ပြထား')}</div>
-      <p class="muted">${safe(p.description||'')}</p>
-      <button class="btn" onclick="buyProduct('${p.id}')" style="width:100%">🛒 ဝယ်ယူရန်</button>
-    </div>
-  `).join('') || '<div class="card" style="grid-column:1/-1">Admin က ပစ္စည်း မတင်ရသေးပါ။</div>';
+  syncToFirebase(actual.issue,prediction.pick,prediction.confidence,actual.side);
+
+  // Update Verify Card inside 10s Locking Overlay
+  const card=$('verifyCard');
+  card.className='verify-card '+(won?'win':'lose');
+  $('verifyBadge').textContent=won?'WIN ✓':'LOSE ✗';
+  $('verifyDetail').textContent='AI: '+prediction.pick+'  |  REAL: '+actual.side+' ('+actual.n+')';
+
+  prediction=null;targetIssue='';
 }
-window.buyProduct=id=>{
-  if(!requireLogin()) return;
-  const p=products.find(x=>x.id===id);
-  if(!p) return;
-  openModal('ပစ္စည်းဝယ်ယူရန်',`
-    <h3 style="margin:4px 0">${safe(p.name)}</h3>
-    <p class="gold" style="font-weight:800;font-size:20px">${safe(p.price||'')}</p>
-    <p class="muted">${safe(p.description||'')}</p>
-    <div class="notice gold-notice">
-      ငွေလွှဲရန်: <b>${safe(p.payPhone||'Admin မှ မသတ်မှတ်ရသေးပါ')}</b><br>
-      ငွေလွှဲပြီးနောက် အောက်ပါအချက်အလက်များ ဖြည့်ပါ။
-    </div>
-    <div class="field"><label>ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label><input id="orderPhone"></div>
-    <div class="field"><label>ငွေလွှဲ Transaction ID</label><input id="orderTxn"></div>
-    <div class="field"><label>Screenshot</label><input id="orderProof" type="file" accept="image/*"></div>
-    <button class="btn" id="sendOrder" style="width:100%">📤 အော်ဒါတင်မည်</button>
-  `);
-  $('sendOrder').onclick=async()=>{
-    try{
-      const phone=$('orderPhone').value.trim();
-      const txn=$('orderTxn').value.trim();
-      const file=$('orderProof').files[0];
-      if(!phone||!txn||!file) throw Error('ဖုန်း၊ Transaction ID နှင့် Screenshot လိုအပ်ပါသည်။');
-      $('sendOrder').disabled=true;
-      $('sendOrder').textContent='ပို့နေသည်…';
-      const proof=await uploadFile(file,'order-proofs/'+currentUser.uid);
-      await db.ref('orders').push({
-        uid:currentUser.uid, email:currentUser.email||'',
-        productId:id, productName:p.name, price:p.price||'',
-        phone, txn, proof, status:'pending',
-        createdAt:firebase.database.ServerValue.TIMESTAMP
-      });
-      $('modal').classList.remove('show');
-      openModal('✅ အော်ဒါ တင်ပြီးပါပြီ',
-        `<div class="notice gold-notice">Admin မှ ဆက်သွယ်လာပါမည်။<br><br><b>အချိန်ကြာမြင့်ပါက @zypher998 ကို ဆက်သွယ်ပါ။</b></div>
-        <a class="btn" href="https://t.me/zypher998" target="_blank" rel="noopener" style="width:100%">📱 @zypher998 ဆက်သွယ်ရန်</a>
-        <button class="btn secondary" id="closeOrder" style="width:100%;margin-top:8px">ပိတ်မည်</button>`
-      );
-      $('closeOrder').onclick=()=>$('modal').classList.remove('show');
-    }catch(e){
-      toast(e.message,4500);
-      $('sendOrder').disabled=false;
-      $('sendOrder').textContent='📤 အော်ဒါတင်မည်';
+
+async function refresh(){
+  if(busy)return;busy=true;
+  try{
+    const res=await fetch(API+'?ts='+Date.now()+'&pageSize=50',{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    const raw=extract(json);
+    const fresh=raw.map(x=>({issue:issueOf(x),n:numberOf(x)})).filter(x=>x.n!==null);
+    if(!fresh.length)throw new Error('Network error');
+    fresh.forEach(x=>x.side=side(x.n));
+    rows=fresh;
+    syncStatus('Connected','ok');
+    $('lastResult').textContent=rows[0].side+' ('+rows[0].n+')';
+
+    if(prediction&&targetIssue){
+      const actual=rows.find(r=>r.issue===targetIssue);
+      if(actual)settle(actual);
     }
-  };
-};
+    renderHistory();
 
-// ---------- ASSISTANT ----------
-$('improveBtn').onclick=()=>{
-  const v=$('aiInput').value.trim();
-  if(!v) return toast('Prompt ထည့်ပေးပါ။');
-  $('aiOutput').value=`Create a high-quality cinematic AI video based on this idea:
-${v}
-
-Visual style: realistic, natural human movement, detailed environment, cinematic lighting.
-Camera: smooth and stable camera movement, clear composition.
-Character consistency: keep the same face, hairstyle, clothing and body proportions in every shot.
-Audio: use only the requested dialogue, with clear natural speech.
-Format: vertical 9:16, 10 seconds. No subtitles, no text, no watermark.
-
-မှတ်ချက် - သင်လိုချင်တဲ့ ဇာတ်ကောင်၊ နေရာ၊ စကားပြောစာသားကို မပြောင်းဘဲ ပိုမိုရှင်းလင်းအောင် စီစဉ်ထားပါတယ်။`;
-};
-$('errorBtn').onclick=()=>{
-  const v=$('aiInput').value.trim();
-  if(!v) return toast('Error သို့မဟုတ် Prompt ထည့်ပေးပါ။');
-  let tips=[];
-  if(v.length<20) tips.push('Prompt တိုလွန်းနိုင်ပါတယ်။ ဇာတ်ကောင်၊ လုပ်ဆောင်ချက်၊ နေရာနှင့် ကင်မရာအကြောင်း ထည့်ပါ။');
-  if(/text|subtitle|watermark/i.test(v)) tips.push('စာသား/Subtitle/Watermark ကို မလိုချင်ပါက Negative prompt အဖြစ် "No text, no subtitles, no watermark" ထည့်ပါ။');
-  if(/same|consistent|character/i.test(v)) tips.push('ဇာတ်ကောင်တစ်ယောက်ချင်းစီ၏ မျက်နှာ၊ ဆံပင်၊ အဝတ်အစားကို Character Lock ဖြင့် တိတိကျကျ သတ်မှတ်ပါ။');
-  tips.push('အထွက်မရပါက Prompt ကို ရိုးရှင်းအောင် လျှော့ပါ၊ တစ်ခန်းလျှင် လုပ်ဆောင်ချက်တစ်ခုသာ ထည့်ပါ။');
-  tips.push('စကားပြောသူများကို သီးခြားခွဲရေးပြီး ဘယ်သူပြောသည်ကို ရှင်းလင်းစွာ သတ်မှတ်ပါ။');
-  $('aiOutput').value='စစ်ဆေးချက်များ\n\n• '+tips.join('\n\n• ')+'\n\nသတိပြုရန် - ဒီစစ်ဆေးမှုသည် အခြေခံအကြံပြုချက်သာဖြစ်ပြီး သင့် AI Video Platform ၏ တကယ့် Error Log ကို မဖတ်နိုင်ပါ။';
-};
-$('clearAi').onclick=()=>{$('aiInput').value='';$('aiOutput').value=''};
-$('copyAi').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('aiOutput').value);toast('📋 Copy ကူးပြီးပါပြီ။')}
-  catch(e){toast('Copy မရပါ။ ကိုယ်တိုင်ရွေးကူးပါ။')}
-};
-
-// ---------- ADMIN ----------
-document.querySelectorAll('[data-admin-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.adminTab;renderAdmin()});
-async function renderAdmin(){
-  if(!isAdmin){$('adminContent').innerHTML='<div class="card" style="text-align:center;padding:30px"><h3>🔒 Admin ခွင့်ပြုချက် မရှိပါ</h3><p class="muted">သင့် Email ကို Admin စာရင်းထဲ ထည့်ထားရန် လိုအပ်ပါသည်။</p></div>';return}
-  const root=$('adminContent');
-  root.innerHTML='<div class="loading-box"><div class="spinner"></div>ဖွင့်နေသည်…</div>';
-
-  if(adminTab==='overview'){
-    try{
-      const [u,e,o]=await Promise.all([
-        db.ref('users').once('value').catch(()=>({val:()=>({})})),
-        db.ref('enrollments').once('value').catch(()=>({val:()=>({})})),
-        db.ref('orders').once('value').catch(()=>({val:()=>({})}))
-      ]);
-      root.innerHTML=`<div class="grid">
-        <div class="card"><span class="tag">USERS</span><h2 style="font-size:36px;margin:8px 0;color:var(--gold2)">${Object.keys(u.val()||{}).length}</h2><p class="muted">အသုံးပြုသူများ</p></div>
-        <div class="card"><span class="tag">ENROLLMENTS</span><h2 style="font-size:36px;margin:8px 0;color:var(--gold2)">${Object.keys(e.val()||{}).length}</h2><p class="muted">သင်တန်းလျှောက်လွှာများ</p></div>
-        <div class="card"><span class="tag">ORDERS</span><h2 style="font-size:36px;margin:8px 0;color:var(--gold2)">${Object.keys(o.val()||{}).length}</h2><p class="muted">ဆိုင်အော်ဒါများ</p></div>
-      </div>`;
-    }catch(e){root.innerHTML='<div class="card">Overview ဖွင့်မရပါ: '+safe(e.message)+'</div>'}
-  }
-
-  if(adminTab==='lessons'){
-    root.innerHTML=`
-      <div class="card">
-        <h3>📚 သင်ခန်းစာ အသစ်ထည့်ရန် / ပြင်ရန်</h3>
-        <div class="field"><label>သင်ခန်းစာ နံပါတ် (1-5)</label><select id="lOrder">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></div>
-        <div class="field"><label>ခေါင်းစဉ်</label><input id="lTitle"></div>
-        <div class="field"><label>အကျဉ်းချုပ်</label><input id="lDesc"></div>
-        <div class="field"><label>သင်ခန်းစာ စာသား</label><textarea id="lContent"></textarea></div>
-        <div class="field"><label>ပုံ ထည့်ရန်</label><input id="lImage" type="file" accept="image/*"></div>
-        <div class="field"><label>Video ထည့်ရန်</label><input id="lVideo" type="file" accept="video/*"></div>
-        <div class="field"><label>ပြင်ပ Link (ရွေးချယ်နိုင်)</label><input id="lLink"></div>
-        <button class="btn" id="saveLesson" style="width:100%">💾 သိမ်းမည်</button>
-      </div>
-      <div class="grid" style="margin-top:14px">
-        ${lessons.map(l=>`<div class="card">
-          <b>${safe(l.order)}. ${safe(l.title)}</b>
-          <div class="actions">
-            <button class="btn secondary" onclick="editLesson('${l.id}')">✏ ပြင်ရန်</button>
-            <button class="btn danger" onclick="deleteLesson('${l.id}')">🗑 ဖျက်ရန်</button>
-          </div>
-        </div>`).join('')||'<div class="card">သင်ခန်းစာ မရှိသေးပါ။</div>'}
-      </div>`;
-    $('saveLesson').onclick=saveLesson;
-  }
-
-  if(adminTab==='products'){
-    root.innerHTML=`
-      <div class="card">
-        <h3>🛍 ပစ္စည်းအသစ်တင်ရန်</h3>
-        <div class="field"><label>ပစ္စည်းအမည်</label><input id="pName"></div>
-        <div class="field"><label>ဈေးနှုန်း</label><input id="pPrice" placeholder="ဥပမာ 15000 Ks"></div>
-        <div class="field"><label>အကြောင်းအရာ</label><textarea id="pDesc"></textarea></div>
-        <div class="field"><label>ပစ္စည်းပုံ</label><input id="pImage" type="file" accept="image/*"></div>
-        <div class="field"><label>ငွေလွှဲဖုန်းနံပါတ် (ဒီပစ္စည်းအတွက်)</label><input id="pPay" placeholder="KPay / WavePay"></div>
-        <button class="btn" id="saveProduct" style="width:100%">💾 ပစ္စည်းတင်မည်</button>
-      </div>
-      <div class="grid" style="margin-top:14px">
-        ${products.map(p=>`<div class="card">
-          <b>${safe(p.name)}</b>
-          <p class="gold" style="font-weight:800">${safe(p.price)}</p>
-          <button class="btn danger" onclick="deleteProduct('${p.id}')">🗑 ဖျက်ရန်</button>
-        </div>`).join('')||'<div class="card">ပစ္စည်း မရှိသေးပါ။</div>'}
-      </div>`;
-    $('saveProduct').onclick=saveProduct;
-  }
-
-  if(adminTab==='requests'){
-    try{
-      const snap=await db.ref('enrollments').once('value');
-      const items=Object.entries(snap.val()||{});
-      root.innerHTML=items.map(([uid,x])=>`
-        <div class="card" style="margin-bottom:12px">
-          <div class="split">
-            <b>${safe(x.name||x.email)}</b>
-            <span class="pill ${x.status==='approved'?'green':x.status==='rejected'?'red':''}">${safe(x.status||'pending')}</span>
-          </div>
-          <p class="muted">${safe(x.email)}<br>ဖုန်း: ${safe(x.phone)}<br>Txn: ${safe(x.txn)}</p>
-          ${x.proof?`<a href="${safe(x.proof)}" target="_blank" rel="noopener">🖼 ငွေလွှဲ Screenshot ကြည့်ရန်</a>`:''}
-          <div class="actions">
-            <button class="btn" onclick="approveEnroll('${uid}')">✓ ခွင့်ပြုမည် (ငွေလွှဲပြီး)</button>
-            <button class="btn secondary" onclick="grantFreeAccess('${uid}')">🎁 အခမဲ့ခွင့်ပြုမည်</button>
-            <button class="btn danger" onclick="rejectEnroll('${uid}')">✕ ပယ်ဖျက်မည်</button>
-          </div>
-        </div>`).join('') || '<div class="card">လျှောက်လွှာ မရှိသေးပါ။</div>';
-    }catch(e){root.innerHTML='<div class="card">လျှောက်လွှာ ဖွင့်မရပါ: '+safe(e.message)+'</div>'}
-  }
-
-  if(adminTab==='orders'){
-    try{
-      const snap=await db.ref('orders').once('value');
-      const items=Object.entries(snap.val()||{});
-      root.innerHTML=items.map(([id,x])=>`
-        <div class="card" style="margin-bottom:12px">
-          <div class="split">
-            <b>${safe(x.productName)}</b>
-            <span class="pill ${x.status==='approved'?'green':x.status==='rejected'?'red':''}">${safe(x.status||'pending')}</span>
-          </div>
-          <p class="muted">${safe(x.email)}<br>ဖုန်း: ${safe(x.phone)}<br>Txn: ${safe(x.txn)}<br>ဈေး: ${safe(x.price)}</p>
-          ${x.proof?`<a href="${safe(x.proof)}" target="_blank" rel="noopener">🖼 Screenshot ကြည့်ရန်</a>`:''}
-          <div class="actions">
-            <button class="btn" onclick="updateOrder('${id}','approved')">✓ အတည်ပြု</button>
-            <button class="btn danger" onclick="updateOrder('${id}','rejected')">✕ ပယ်ဖျက်</button>
-            <a class="btn secondary" href="https://t.me/zypher998" target="_blank" rel="noopener">📱 ဆက်သွယ်ရန်</a>
-          </div>
-        </div>`).join('') || '<div class="card">အော်ဒါ မရှိသေးပါ။</div>';
-    }catch(e){root.innerHTML='<div class="card">အော်ဒါ ဖွင့်မရပါ: '+safe(e.message)+'</div>'}
-  }
+    if(!prediction){
+      const p=smartAnalyse(rows),next=nextIssue(rows[0].issue);
+      if(p&&next)preparePrediction(p,next);
+    }
+  }catch(e){
+    syncStatus('Live','err');
+  }finally{busy=false;}
 }
 
-async function saveLesson(){
-  try{
-    const order=Number($('lOrder').value);
-    const old=lessons.find(x=>Number(x.order)===order);
-    const image=await uploadFile($('lImage').files[0],'lesson-images');
-    const video=await uploadFile($('lVideo').files[0],'lesson-videos');
-    const data={order,title:$('lTitle').value.trim(),description:$('lDesc').value.trim(),content:$('lContent').value,link:$('lLink').value.trim(),image:image||(old?.image||''),video:video||(old?.video||'')};
-    if(!data.title) throw Error('ခေါင်းစဉ်ထည့်ပါ။');
-    if(old) await db.ref('lessons/'+old.id).update(data);
-    else await db.ref('lessons').push(data);
-    await loadData();
-    toast('✅ သင်ခန်းစာ သိမ်းပြီးပါပြီ။');
-    renderAdmin();
-  }catch(e){toast(e.message,4500)}
-}
-window.editLesson=id=>{
-  const l=lessons.find(x=>x.id===id);if(!l) return;
-  $('lOrder').value=l.order;$('lTitle').value=l.title||'';
-  $('lDesc').value=l.description||'';$('lContent').value=l.content||'';
-  $('lLink').value=l.link||'';
-  toast('အချက်အလက်များ ဖြည့်ပြီးပါပြီ။ ပြင်ဆင်ပြီး သိမ်းပါ။');
-};
-window.deleteLesson=async id=>{
-  if(confirm('ဒီသင်ခန်းစာကို ဖျက်မှာ သေချာပါသလား။')){
-    await db.ref('lessons/'+id).remove();
-    await loadData();renderAdmin();toast('🗑 ဖျက်ပြီးပါပြီ။');
-  }
-};
-async function saveProduct(){
-  try{
-    const name=$('pName').value.trim();
-    if(!name) throw Error('ပစ္စည်းအမည်ထည့်ပါ။');
-    const image=await uploadFile($('pImage').files[0],'product-images');
-    await db.ref('products').push({
-      name, price:$('pPrice').value.trim(),
-      description:$('pDesc').value.trim(), image,
-      payPhone:$('pPay').value.trim(),
-      createdAt:firebase.database.ServerValue.TIMESTAMP
-    });
-    await loadData();renderAdmin();toast('✅ ပစ္စည်းတင်ပြီးပါပြီ။');
-  }catch(e){toast(e.message,4500)}
-}
-window.deleteProduct=async id=>{
-  if(confirm('ပစ္စည်းကို ဖျက်မလား။')){
-    await db.ref('products/'+id).remove();
-    await loadData();renderAdmin();
-  }
-};
-window.approveEnroll=async uid=>{
-  await db.ref('enrollments/'+uid+'/status').set('approved');
-  if(uid===currentUser.uid){approved=true;enrollStatus='approved';refreshUser()}
-  toast('✓ သင်တန်းခွင့်ပြုပြီးပါပြီ။');
-  renderAdmin();
-};
-window.rejectEnroll=async uid=>{
-  await db.ref('enrollments/'+uid+'/status').set('rejected');
-  toast('လျှောက်လွှာ ပယ်ဖျက်ပြီးပါပြီ။');
-  renderAdmin();
-};
-// ✅ Admin မှ ငွေမလွှဲဘဲ တိုက်ရိုက်ခွင့်ပြုနိုင်သည်
-window.grantFreeAccess=async uid=>{
-  try{
-    const ref=db.ref('enrollments/'+uid);
-    const snap=await ref.once('value');
-    const old=snap.val()||{};
-    await ref.update({
-      ...old,
-      uid, status:'approved', amount:old.amount||0,
-      freeAccess:true, approvedBy:currentUser.uid,
-      approvedAt:firebase.database.ServerValue.TIMESTAMP
-    });
-    if(uid===currentUser.uid){approved=true;enrollStatus='approved';refreshUser()}
-    toast('🎁 အခမဲ့ခွင့်ပြုချက် ပေးပြီးပါပြီ။');
-    renderAdmin();
-  }catch(e){toast('မအောင်မြင်ပါ: '+e.message,4500)}
-};
-window.updateOrder=async(id,status)=>{
-  await db.ref('orders/'+id+'/status').set(status);
-  toast('အော်ဒါအခြေအနေ ပြောင်းပြီးပါပြီ။');
-  renderAdmin();
-};
+/* TICK + GLOBAL 10s LOCKING + WIN/LOSE OVERLAY */
+function tick(){
+  const now=Date.now();
+  const elapsed=(now%60000)/1000;
+  let left=Math.ceil(60-elapsed);
+  if(left>60)left=60;if(left===0)left=60;
+  const mm=String(Math.floor(left/60)).padStart(2,'0');
+  const ss=String(left%60).padStart(2,'0');
 
-$('language').onchange=e=>{
-  document.documentElement.lang=e.target.value;
-  toast(e.target.value==='en'?'Some content remains in Burmese in this version.':'ဘာသာစကားပြောင်းရန် အခြေခံပြင်ဆင်ပြီးပါပြီ။');
-};
+  $('timer').textContent=mm+':'+ss;
+  $('timer').classList.toggle('hot',left<=10);
+  $('ringProgress').style.strokeDasharray=CIRC;
+  $('ringProgress').style.strokeDashoffset=CIRC*(1-left/60);
 
-loadData();
+  const loggedIn=$('gateOverlay').classList.contains('hidden');
+  const urgent=loggedIn && inPlayMode && left<=10 && !!prediction;
+  $('urgentScreen').classList.toggle('show',urgent);
+
+  if(urgent){
+    const tens=String(Math.floor(left/10));
+    const ones=String(left%10);
+    $('lockM1').textContent='0';
+    $('lockM2').textContent='0';
+    $('lockS1').textContent=tens;
+    $('lockS2').textContent=ones;
+    $('lockSubText').textContent='Draw finalizing in '+left+' seconds...';
+    $('urgentPick').innerHTML=`AI SIGNAL · <span style="color:${prediction.pick==='BIG'?'var(--green)':'var(--pink)'}">${prediction.pick}</span>`;
+  }
+
+  if(left===60||left===59)refresh();
+}
+
+/* ALWAYS-ON BACKGROUND ENGINE (Runs continuously even before login / on Home / in GitHub) */
+tick();
+setInterval(tick,200);
+setInterval(()=>{ refresh(); },3000); // Always-on continuous sync
+})();
 </script>
-</body></html>
+</body>
+</html>
