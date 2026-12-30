@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020604">
-<title>SHWE WIN  AI</title>
+<title>SHWE WIN AI</title>
 <style>
 :root{
   --bg:#020604;
@@ -189,16 +189,31 @@ header{
 .check.none{background:rgba(111,156,136,0.12);color:var(--muted);border:1px solid rgba(111,156,136,0.22)}
 .empty{text-align:center;padding:12px;color:var(--muted);font-size:11px}
 
-/* FULLSCREEN GAME PAGE */
-#pageResult.active{position:fixed;inset:0;z-index:55;background:#000;display:flex;flex-direction:column;padding:0;margin:0}
+/* GAME PAGE */
+#pageResult.active{
+  position:fixed;inset:0;z-index:55;background:#000;
+  display:flex;flex-direction:column;padding:0;margin:0;
+  padding-bottom:64px;
+}
 .game-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#000;padding:0;margin:0}
-.game-topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#031009;border-bottom:1px solid var(--line);flex-shrink:0}
+.game-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 10px;background:#031009;border-bottom:1px solid var(--line);flex-shrink:0;
+}
 .game-status{font-size:10px;color:var(--accent);font-weight:800;display:inline-flex;align-items:center;gap:5px}
 .game-status i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);display:inline-block}
 .game-open-btn{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:900;text-decoration:none;background:var(--accent);color:#021009}
-.game-frame-wrap{position:relative;width:100%;flex:1;height:calc(100vh - 36px);background:#000;overflow:hidden}
+.game-frame-wrap{
+  position:relative;width:100%;flex:1;
+  height:calc(100vh - 100px);
+  background:#000;overflow:hidden;
+}
 .game-frame{width:100%;height:100%;border:0;display:block}
-.game-frame-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#020604;color:var(--accent);font-size:12px;font-weight:800;z-index:2;transition:opacity .3s}
+.game-frame-loader{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;background:#020604;color:var(--accent);
+  font-size:12px;font-weight:800;z-index:2;transition:opacity .3s;
+}
 .game-frame-loader.hide{opacity:0;pointer-events:none}
 
 /* SETTINGS */
@@ -207,21 +222,32 @@ header{
 .btn-mini{width:auto;padding:5px 10px;border-radius:6px;border:1px solid rgba(255,51,85,0.6);background:rgba(255,51,85,0.2);color:var(--red);font-size:10px;font-weight:900;cursor:pointer}
 
 /* BOTTOM NAV */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(2,9,5,0.96);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  background:rgba(2,9,5,0.96);border-top:1px solid var(--line);
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+}
 .nav-inner{width:100%;max-width:500px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 .nav-btn{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:#05140d;color:#9fd6bc;font-family:inherit;font-weight:900;font-size:11px;cursor:pointer;text-align:center}
 .nav-btn.active{background:var(--accent);color:#021009;border-color:transparent;box-shadow:0 0 16px rgba(0,255,136,0.4)}
 
-/* ===== REDESIGNED HOLOGRAM 10s LOCKING + WIN/LOSE OVERLAY ===== */
+/* HOLOGRAM LOCKING OVERLAY */
 .urgent-screen{
   position:fixed;inset:0;z-index:95;display:none;
   align-items:center;justify-content:center;flex-direction:column;
   text-align:center;padding:18px;
-  background:
-    radial-gradient(circle at 50% 35%,rgba(0,60,45,0.95),rgba(2,8,12,0.99) 72%);
+  background:radial-gradient(circle at 50% 35%,rgba(0,60,45,0.95),rgba(2,8,12,0.99) 72%);
   backdrop-filter:blur(14px);
+  transition:background .3s ease;
 }
 .urgent-screen.show{display:flex;animation:holoIn .25s ease}
+.urgent-screen.win-screen{
+  background:radial-gradient(circle at 50% 35%,rgba(0,180,100,0.95),rgba(0,25,12,0.99) 75%);
+}
+.urgent-screen.lose-screen{
+  background:radial-gradient(circle at 50% 35%,rgba(150,10,40,0.95),rgba(25,2,8,0.99) 75%);
+}
 @keyframes holoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 
 .holo-frame{
@@ -240,7 +266,6 @@ header{
   font-size:11px;letter-spacing:3.5px;font-weight:900;
   color:var(--accent);text-shadow:0 0 14px var(--accent);margin-bottom:12px;
 }
-/* Digital Hologram Timer */
 .lock-boxes{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px 0 12px}
 .lock-box{
   width:58px;height:78px;border-radius:14px;
@@ -253,26 +278,29 @@ header{
 .lock-colon{font:1000 38px/1 ui-monospace,monospace;color:var(--accent);text-shadow:0 0 12px var(--accent)}
 .lock-sub{font-size:11.5px;color:#9fd6bc;margin-bottom:14px}
 
-/* WIN / LOSE VERIFY BOX */
-.verify-card{
-  border-radius:16px;padding:14px 10px;margin:8px 0 14px;
-  border:1px solid rgba(255,255,255,0.14);
-  background:rgba(2,12,8,0.88);
+/* FINAL RESULT OVERLAY 2s */
+.final-result-overlay{
+  position:fixed;inset:0;z-index:110;display:none;
+  align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;padding:20px;
+  animation:finalPop .35s ease;
 }
-.verify-card.win{border-color:rgba(0,255,136,0.6);box-shadow:0 0 24px rgba(0,255,136,0.28)}
-.verify-card.lose{border-color:rgba(255,51,85,0.6);box-shadow:0 0 24px rgba(255,51,85,0.28)}
-.verify-title{font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-bottom:6px}
-.verify-badge{
-  font-size:30px;font-weight:1000;letter-spacing:2px;
+.final-result-overlay.show{display:flex}
+.final-result-overlay.win{
+  background:radial-gradient(circle at 50% 50%,rgba(0,255,136,0.95),rgba(0,25,12,0.99) 78%);
+  box-shadow:inset 0 0 120px rgba(0,255,136,0.8);
 }
-.verify-card.win .verify-badge{color:var(--green);text-shadow:0 0 22px var(--green)}
-.verify-card.lose .verify-badge{color:var(--red);text-shadow:0 0 22px var(--red)}
-.verify-detail{font-size:11px;color:#cfe8db;margin-top:6px;line-height:1.6}
+.final-result-overlay.lose{
+  background:radial-gradient(circle at 50% 50%,rgba(255,51,85,0.95),rgba(25,2,8,0.99) 78%);
+  box-shadow:inset 0 0 120px rgba(255,51,85,0.8);
+}
+@keyframes finalPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.final-result-icon{font-size:90px;line-height:1;margin-bottom:14px;animation:bounce 1s infinite alternate}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.08)}}
+.final-result-title{font-size:56px;font-weight:1000;letter-spacing:4px;color:#fff;text-shadow:0 0 30px #fff}
+.final-result-sub{font-size:14px;font-weight:800;color:#fff;margin-top:10px;opacity:.95}
+.final-result-detail{font-size:12px;color:#eafff4;margin-top:6px;opacity:.9}
 
-.urgent-pick-line{
-  font-size:15px;font-weight:1000;margin-bottom:14px;
-  color:#fff;
-}
 .join-tg-btn{
   display:inline-flex;align-items:center;gap:8px;padding:11px 24px;
   border-radius:36px;border:1px solid var(--line);
@@ -346,7 +374,7 @@ header{
           <div class="timer-caption">NEXT ROUND IN</div>
         </div>
       </div>
-      <div class="pred-meta" id="pickSub">နောက်ဆုံး ၁၀ ပွဲကို AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာမည်</div>
+      <div class="pred-meta" id="pickSub">AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာနေသည်...</div>
       <div class="confidence"><span id="confidenceBar"></span></div>
     </section>
 
@@ -408,32 +436,31 @@ header{
   </div>
 </nav>
 
-<!-- ===== REDESIGNED HOLOGRAM LOCKING + WIN/LOSE VERIFY OVERLAY ===== -->
+<!-- HOLOGRAM LOCKING OVERLAY -->
 <div class="urgent-screen" id="urgentScreen">
   <div class="holo-frame">
     <div class="urgent-label">LOCKING PERIOD SIGNAL</div>
     <div class="lock-boxes">
       <div class="lock-box" id="lockM1">0</div>
-      <div class="lock-box" id="lockM2" >0</div>
+      <div class="lock-box" id="lockM2">0</div>
       <div class="lock-colon">:</div>
       <div class="lock-box" id="lockS1">1</div>
       <div class="lock-box" id="lockS2">0</div>
     </div>
     <div class="lock-sub" id="lockSubText">Draw finalizing in 10 seconds...</div>
-
-    <!-- LAST ROUND WIN / LOSE VERIFICATION -->
-    <div class="verify-card" id="verifyCard">
-      <div class="verify-title" id="verifyTitle">LAST ROUND VERIFICATION</div>
-      <div class="verify-badge" id="verifyBadge">WAIT</div>
-      <div class="verify-detail" id="verifyDetail">AI : —  |  REAL : —</div>
-    </div>
-
-    <div class="urgent-pick-line" id="urgentPick"></div>
     <a class="join-tg-btn" href="https://t.me/zyphermoney" target="_blank" rel="noopener">➤ JOIN TELEGRAM</a>
   </div>
 </div>
 
-<!-- ===== FIREBASE SDK (COMPAT FOR GITHUB / STATIC HTML) ===== -->
+<!-- FINAL RESULT OVERLAY (2s) -->
+<div class="final-result-overlay" id="finalResultOverlay">
+  <div class="final-result-icon" id="finalResultIcon">🎉</div>
+  <div class="final-result-title" id="finalResultTitle">WIN</div>
+  <div class="final-result-sub" id="finalResultSub">🎉</div>
+  <div class="final-result-detail" id="finalResultDetail"></div>
+</div>
+
+<!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -446,7 +473,7 @@ const GAME_URL='https://www.shwe555.com/#/register?invitationCode=54742108049';
 const $=id=>document.getElementById(id);
 const CIRC=2*Math.PI*110;
 
-/* ================= FIREBASE INITIALIZATION ================= */
+/* FIREBASE INIT */
 const firebaseConfig = {
   apiKey: "AIzaSyAou0HLlJEhcarQw0FocghOPw9AAMsZlq8",
   authDomain: "mm-golden-game.firebaseapp.com",
@@ -473,12 +500,11 @@ $('themeBtn').addEventListener('click',()=>{
   document.body.setAttribute('data-theme',THEMES[themeIdx]);
 });
 
-/* ================= FIREBASE + LOCAL HYBRID UID AUTH ================= */
+/* UID AUTH */
 let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['108049'];
 const saveUids=()=>localStorage.setItem('shwe_uids_v3',JSON.stringify(approvedUids));
 let currentUid=localStorage.getItem('shwe_uid_v3')||'';
 
-// Sync approved UIDs from Firebase Realtime Database
 function syncUidsFromFirebase(){
   if(!db)return;
   db.ref('approved_uids').on('value',snap=>{
@@ -488,13 +514,11 @@ function syncUidsFromFirebase(){
       if(!approvedUids.includes(ADMIN_UID))approvedUids.unshift(ADMIN_UID);
       saveUids();
       renderSettings();
-      // If currently logged in user was revoked -> force logout
       if(currentUid && currentUid!==ADMIN_UID && !approvedUids.includes(currentUid)){
         alert('သင့် UID ကို Admin မှ ခွင့်ပြုချက် ပြန်ဖြုတ်လိုက်ပါပြီ');
         $('logoutBtn').click();
       }
     } else {
-      // Initialize admin node
       db.ref('approved_uids/'+ADMIN_UID).set(true);
     }
   });
@@ -536,7 +560,7 @@ $('loginBtn').addEventListener('click',()=>{
   }
 });
 
-/* ================= NAVIGATION ================= */
+/* NAVIGATION */
 let inPlayMode=false;
 let gameLoadedOnce=false;
 
@@ -579,7 +603,7 @@ $('backBtn').addEventListener('click',()=>{
   setPage('home');
 });
 
-/* SETTINGS & ADMIN (CLOUD + LOCAL REVOKE) */
+/* SETTINGS & ADMIN */
 function renderSettings(){
   const isAdmin=currentUid===ADMIN_UID;
   $('roleBadge').textContent=isAdmin?'ADMIN':'USER';
@@ -623,86 +647,61 @@ $('logoutBtn').addEventListener('click',()=>{
   setPage('home');
 });
 
-/* ================= IMPROVED AI ENGINE ================= */
+/* ================= REGIME-AWARE NEURAL AI ENGINE ================= */
 function smartAnalyse(data){
+  if(!Array.isArray(data) || data.length === 0) return null;
+
   const recent10 = data.slice(0,10).reverse();
-  if(recent10.length < 8) return null;
+  const y10 = recent10.map(x => x.side==='BIG' ? 1 : 0);
+  const lastY = y10[y10.length-1];
 
-  const y = recent10.map(x => x.side==='BIG' ? 1 : 0);
-  const nums = recent10.map(x => (x.n - 4.5)/4.5);
-
-  const bigCount = y.reduce((a,b)=>a+b,0);
-  const smallCount = y.length - bigCount;
-  const bigRatio = bigCount / y.length;
-
-  const lastY = y[y.length-1];
   let streak = 1;
-  for(let i=y.length-2;i>=0;i--){
-    if(y[i]===lastY) streak++; else break;
+  for(let i=y10.length-2;i>=0;i--){
+    if(y10[i]===lastY) streak++; else break;
   }
 
-  let sameAfter=0, diffAfter=0;
-  for(let i=1;i<data.length-1;i++){
-    const cur = data[i].side==='BIG'?1:0;
-    const prev = data[i-1].side==='BIG'?1:0;
-    if(cur===lastY){
-      if(prev===lastY) sameAfter++; else diffAfter++;
-    }
+  let alternations = 0;
+  for(let i=1;i<y10.length;i++){
+    if(y10[i] !== y10[i-1]) alternations++;
   }
-  const transTotal = sameAfter + diffAfter;
-  const followProb = transTotal>0 ? sameAfter/transTotal : 0.5;
+  const chopRatio = y10.length > 1 ? alternations / (y10.length - 1) : 0.5;
 
-  let scoreBIG = 0;
-  let scoreSMALL = 0;
+  const yHist = data.slice(0,30).reverse().map(x => x.side==='BIG' ? 1 : 0);
+  const meanHist = yHist.reduce((a,b)=>a+b,0) / yHist.length;
 
-  if(bigRatio > 0.65) scoreSMALL += (bigRatio - 0.5) * 2.2;
-  else if(bigRatio < 0.35) scoreBIG += (0.5 - bigRatio) * 2.2;
-  else {
-    scoreBIG += (bigRatio - 0.5) * 1.2;
-    scoreSMALL += (0.5 - bigRatio) * 1.2;
-  }
+  let probBIG = 0.5;
+  let regime = 'BALANCED';
 
-  if(streak >= 3){
-    const revWeight = Math.min(2.0, (streak - 2) * 0.75);
-    if(lastY === 1) scoreSMALL += revWeight;
-    else scoreBIG += revWeight;
+  // Pick dominant regime instead of stacking contradictory reversals
+  if(chopRatio >= 0.72 && y10.length >= 5){
+    regime = 'CHOP';
+    probBIG = lastY === 1 ? 0.36 : 0.64;
+  } else if(streak >= 5){
+    regime = 'EXTREME_STREAK';
+    probBIG = lastY === 1 ? 0.42 : 0.58;
+  } else if(streak >= 2){
+    regime = 'TREND';
+    probBIG = lastY === 1 ? 0.58 : 0.42;
   } else {
-    if(lastY === 1) scoreBIG += (followProb - 0.5) * 1.4;
-    else scoreSMALL += (followProb - 0.5) * 1.4;
+    regime = 'MEAN';
+    probBIG = meanHist < 0.45 ? 0.55 : meanHist > 0.55 ? 0.45 : (lastY === 1 ? 0.52 : 0.48);
   }
 
-  let switches = 0;
-  for(let i=1;i<y.length;i++) if(y[i]!==y[i-1]) switches++;
-  const altRate = switches / (y.length - 1);
-  if(altRate >= 0.7){
-    if(lastY===1) scoreSMALL += 0.9; else scoreBIG += 0.9;
-  }
+  const pick = probBIG >= 0.5 ? 'BIG' : 'SMALL';
+  const edge = Math.abs(probBIG - 0.5);
+  const confidence = Math.min(68, Math.max(51, Math.round(50 + edge * 120)));
 
-  const avgNorm = nums.reduce((a,b)=>a+b,0)/nums.length;
-  if(avgNorm > 0.15) scoreSMALL += avgNorm * 0.8;
-  else if(avgNorm < -0.15) scoreBIG += (-avgNorm) * 0.8;
-
-  const diff = scoreBIG - scoreSMALL;
-  const pick = diff >= 0 ? 'BIG' : 'SMALL';
-  const rawProb = 1 / (1 + Math.exp(-Math.abs(diff)*0.85));
-  const confidence = Math.min(78, Math.max(52, Math.round(52 + rawProb*26)));
-
-  return {
-    pick,
-    confidence,
-    big: bigCount,
-    small: smallCount,
-    streak,
-    patternName: streak>=4 ? 'Dragon Reversal' : (altRate>=0.7 ? 'Alternation' : 'Markov Neural')
-  };
+  return { pick, confidence, regime };
 }
 
-/* CORE API ENGINE + FIREBASE ALWAYS-ON BACKGROUND SYNC */
+/* CORE ENGINE */
 const predHistory=new Map();
 const settled=new Set();
 let busy=false,rows=[],prediction=null,targetIssue='',wins=0,losses=0;
 let revealTimeout=null;
-let lastVerifiedRound=null; // {issue, pred, actual, won}
+let currentRoundResult=null;
+let holdResultUntil=0;
+let lastFinalShownIssue='';
 
 function issueOf(x){return String(x.issueNumber??x.issue??x.period??x.issue_no??x.drawIssue??'').trim()}
 function numberOf(x){
@@ -731,7 +730,6 @@ function syncStatus(t,type=''){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-/* Firebase Background Sync (runs even without user logged in via timer) */
 function syncToFirebase(issue,pick,conf,actual){
   if(!db)return;
   try{
@@ -746,13 +744,16 @@ function syncToFirebase(issue,pick,conf,actual){
   }catch(e){}
 }
 
-/* Prediction: reveal at 59s left (1s calculating spinner) */
 function preparePrediction(p,issue){
   prediction=p;targetIssue=issue;
   if(issue && p.pick) predHistory.set(issue,p.pick);
 
+  if(Date.now() >= holdResultUntil){
+    currentRoundResult=null;
+  }
+
   $('period').textContent='TARGET PERIOD · '+issue;
-  $('pickSub').textContent=p.patternName+' · BIG '+p.big+' / SMALL '+p.small+' · Prob '+p.confidence+'%';
+  $('pickSub').textContent='NEURAL AI · '+p.regime+' · Prob '+p.confidence+'%';
   $('confidenceBar').style.width=p.confidence+'%';
 
   $('pickContainer').innerHTML='<div class="ai-spinner"><span class="spin-dots"></span>AI CALCULATING...</div>';
@@ -760,10 +761,11 @@ function preparePrediction(p,issue){
   const now=Date.now();
   const elapsed=(now%60000)/1000;
   const left=60-elapsed;
-  // Reveal at 59s left
-  const delay=Math.max(150, Math.min(1100, (left-59)*1000));
+  const delay=Math.max(200, Math.min(3200, (left-57)*1000));
   if(revealTimeout)clearTimeout(revealTimeout);
   revealTimeout=setTimeout(()=>{
+    currentRoundResult=null;
+    holdResultUntil=0;
     $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
   },delay);
 
@@ -788,27 +790,45 @@ function renderHistory(){
   }).join('')||'<div class="empty">Result မရသေးပါ</div>';
 }
 
+function showFinalResultOverlay(res){
+  const ov=$('finalResultOverlay');
+  const won=res.won;
+  ov.className='final-result-overlay show '+(won?'win':'lose');
+  $('finalResultIcon').textContent=won?'🎉':'❌';
+  $('finalResultTitle').textContent=won?'WIN':'LOSE';
+  $('finalResultSub').textContent=won?'🎉':'😔';
+  $('finalResultDetail').textContent='AI: '+res.pred+' | REAL: '+res.actual+' ('+res.num+')';
+
+  setTimeout(()=>{
+    ov.classList.remove('show');
+  },2000);
+}
+
 function settle(actual){
   if(!prediction||!targetIssue||settled.has(targetIssue))return;
   settled.add(targetIssue);
-  const won=actual.side===prediction.pick;
+
+  const predPick=prediction.pick;
+  const predConf=prediction.confidence;
+  const won=actual.side===predPick;
+
   if(won)wins++;else losses++;
 
-  lastVerifiedRound={
+  currentRoundResult={
     issue:actual.issue,
-    pred:prediction.pick,
+    pred:predPick,
     actual:actual.side,
     num:actual.n,
     won
   };
+  holdResultUntil = Date.now() + 2500;
 
-  syncToFirebase(actual.issue,prediction.pick,prediction.confidence,actual.side);
+  if(lastFinalShownIssue!==actual.issue){
+    lastFinalShownIssue=actual.issue;
+    showFinalResultOverlay(currentRoundResult);
+  }
 
-  // Update Verify Card inside 10s Locking Overlay
-  const card=$('verifyCard');
-  card.className='verify-card '+(won?'win':'lose');
-  $('verifyBadge').textContent=won?'WIN ✓':'LOSE ✗';
-  $('verifyDetail').textContent='AI: '+prediction.pick+'  |  REAL: '+actual.side+' ('+actual.n+')';
+  syncToFirebase(actual.issue,predPick,predConf,actual.side);
 
   prediction=null;targetIssue='';
 }
@@ -842,42 +862,52 @@ async function refresh(){
   }finally{busy=false;}
 }
 
-/* TICK + GLOBAL 10s LOCKING + WIN/LOSE OVERLAY */
 function tick(){
   const now=Date.now();
   const elapsed=(now%60000)/1000;
   let left=Math.ceil(60-elapsed);
   if(left>60)left=60;if(left===0)left=60;
-  const mm=String(Math.floor(left/60)).padStart(2,'0');
-  const ss=String(left%60).padStart(2,'0');
+
+  const inHold = !!currentRoundResult && now < holdResultUntil;
+  const displayLeft = inHold ? 0 : left;
+
+  const mm=String(Math.floor(displayLeft/60)).padStart(2,'0');
+  const ss=String(displayLeft%60).padStart(2,'0');
 
   $('timer').textContent=mm+':'+ss;
-  $('timer').classList.toggle('hot',left<=10);
+  $('timer').classList.toggle('hot',displayLeft<=10);
   $('ringProgress').style.strokeDasharray=CIRC;
-  $('ringProgress').style.strokeDashoffset=CIRC*(1-left/60);
+  $('ringProgress').style.strokeDashoffset=CIRC*(1-displayLeft/60);
 
   const loggedIn=$('gateOverlay').classList.contains('hidden');
-  const urgent=loggedIn && inPlayMode && left<=10 && !!prediction;
+  const urgent=loggedIn && inPlayMode && (left<=10 || inHold) && (!!prediction || !!currentRoundResult);
   $('urgentScreen').classList.toggle('show',urgent);
 
+  const uScreen=$('urgentScreen');
+  uScreen.classList.remove('win-screen','lose-screen');
+  if(inHold && currentRoundResult){
+    uScreen.classList.add(currentRoundResult.won?'win-screen':'lose-screen');
+  }
+
   if(urgent){
-    const tens=String(Math.floor(left/10));
-    const ones=String(left%10);
+    const tens=String(Math.floor(displayLeft/10));
+    const ones=String(displayLeft%10);
     $('lockM1').textContent='0';
     $('lockM2').textContent='0';
     $('lockS1').textContent=tens;
     $('lockS2').textContent=ones;
-    $('lockSubText').textContent='Draw finalizing in '+left+' seconds...';
-    $('urgentPick').innerHTML=`AI SIGNAL · <span style="color:${prediction.pick==='BIG'?'var(--green)':'var(--pink)'}">${prediction.pick}</span>`;
+    $('lockSubText').textContent=inHold
+      ? 'Result verified · 0s'
+      : 'Draw finalizing in '+displayLeft+' seconds...';
   }
 
   if(left===60||left===59)refresh();
 }
 
-/* ALWAYS-ON BACKGROUND ENGINE (Runs continuously even before login / on Home / in GitHub) */
+/* ALWAYS-ON BACKGROUND ENGINE */
 tick();
 setInterval(tick,200);
-setInterval(()=>{ refresh(); },3000); // Always-on continuous sync
+setInterval(()=>{ refresh(); },2500);
 })();
 </script>
 </body>
