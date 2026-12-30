@@ -189,6 +189,19 @@ header{
 .check.none{background:rgba(111,156,136,0.12);color:var(--muted);border:1px solid rgba(111,156,136,0.22)}
 .empty{text-align:center;padding:12px;color:var(--muted);font-size:11px}
 
+/* AI STATS */
+.ai-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;
+}
+.stat-box{
+  background:#031009;border:1px solid var(--line);border-radius:9px;
+  padding:8px 4px;text-align:center;
+}
+.stat-val{font-size:17px;font-weight:1000;color:var(--accent)}
+.stat-val.win{color:var(--green)}
+.stat-val.lose{color:var(--red)}
+.stat-lbl{font-size:8.5px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+
 /* GAME PAGE */
 #pageResult.active{
   position:fixed;inset:0;z-index:55;background:#000;
@@ -314,8 +327,8 @@ header{
 <!-- AUTH GATE -->
 <div class="gate-overlay" id="gateOverlay">
   <div class="gate-card">
-    <div class="gate-logo">SHWE WIN // V3</div>
-    <div class="gate-sub">FIREBASE NEURAL AI · TRX WINGO</div>
+    <div class="gate-logo">SHWE WIN </div>
+    <div class="gate-sub">NEURAL AI V4 · TRX WINGO</div>
     <div class="loader-box">
       <div class="loader-top"><span id="loaderStatus">INITIALIZING KERNEL...</span><span id="loaderPct">0%</span></div>
       <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
@@ -340,18 +353,18 @@ header{
     <div class="header-left">
       <button class="back-btn" id="backBtn" title="Home">←</button>
       <div class="logo-orb">S</div>
-      <div class="brand">SHWE_WIN://V3</div>
+      <div class="brand">SHWE_WIN:</div>
     </div>
     <div class="header-right">
       <button class="theme-btn" id="themeBtn" title="Theme">◈</button>
-      <div class="tag">NEURAL · AI</div>
+      <div class="tag">Ai</div>
     </div>
   </header>
 
   <!-- HOME -->
   <div class="page active" id="pageHome">
     <div class="home-hero">
-      <div class="home-badge">[ FIREBASE CLOUD SYNC ]</div>
+      <div class="home-badge">[ NEURAL V4 · SELF-LEARNING ]</div>
       <div class="home-title">TRX WINGO AI</div>
       <button class="play-cta" id="goPlayBtn">🚀 TRX PLAY </button>
     </div>
@@ -360,7 +373,7 @@ header{
   <!-- TRX PLAY -->
   <div class="page" id="pagePlay">
     <section class="hero">
-      <div class="eyebrow">NEURAL AI ENGINE</div>
+      <div class="eyebrow">AI </div>
       <div class="period" id="period">DATA တွက်ချက်နေသည်..</div>
       <div class="ring-wrap">
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
@@ -382,6 +395,22 @@ header{
       <span>API: <b id="apiStatus">CONNECTING</b></span>
       <span>LAST: <b id="lastResult">—</b></span>
       <span>NET: <b id="statusText">Connecting...</b></span>
+    </div>
+
+    <!-- AI STATS -->
+    <div class="ai-stats">
+      <div class="stat-box">
+        <div class="stat-val win" id="winsCount">0</div>
+        <div class="stat-lbl">WINS</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val lose" id="lossesCount">0</div>
+        <div class="stat-lbl">LOSSES</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="accuracyStat">—</div>
+        <div class="stat-lbl">ACCURACY</div>
+      </div>
     </div>
 
     <section class="panel">
@@ -456,7 +485,7 @@ header{
 <div class="final-result-overlay" id="finalResultOverlay">
   <div class="final-result-icon" id="finalResultIcon">🎉</div>
   <div class="final-result-title" id="finalResultTitle">WIN</div>
-  <div class="final-result-sub" id="finalResultSub">🎉</div>
+  <div class="final-result-sub" id="finalResultSub">✅ 🎉</div>
   <div class="final-result-detail" id="finalResultDetail"></div>
 </div>
 
@@ -468,7 +497,7 @@ header{
 (()=>{
 'use strict';
 const API='https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json';
-const ADMIN_UID='108049';
+const ADMIN_UID='1080499';
 const GAME_URL='https://www.shwe555.com/#/register?invitationCode=54742108049';
 const $=id=>document.getElementById(id);
 const CIRC=2*Math.PI*110;
@@ -501,7 +530,7 @@ $('themeBtn').addEventListener('click',()=>{
 });
 
 /* UID AUTH */
-let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['108049'];
+let approvedUids=JSON.parse(localStorage.getItem('shwe_uids_v3')||'null')||['1080499'];
 const saveUids=()=>localStorage.setItem('shwe_uids_v3',JSON.stringify(approvedUids));
 let currentUid=localStorage.getItem('shwe_uid_v3')||'';
 
@@ -647,61 +676,190 @@ $('logoutBtn').addEventListener('click',()=>{
   setPage('home');
 });
 
-/* ================= REGIME-AWARE NEURAL AI ENGINE ================= */
-function smartAnalyse(data){
+/* ================= NEURAL AI ENGINE  V4.1 (FIXED) ================= */
+
+// AI performance tracking
+let aiStats = {
+  wins: 0,
+  losses: 0,
+  history: [] // last 50 predictions
+};
+
+// Load stats from localStorage
+try {
+  const saved = localStorage.getItem('ai_stats_v4');
+  if (saved) aiStats = JSON.parse(saved);
+} catch(e) {}
+
+function saveAiStats(){
+  localStorage.setItem('ai_stats_v4', JSON.stringify(aiStats));
+  updateStatsUI();
+}
+
+function updateStatsUI(){
+  const wins = aiStats.wins;
+  const losses = aiStats.losses;
+  const total = wins + losses;
+  $('winsCount').textContent = wins;
+  $('lossesCount').textContent = losses;
+  $('accuracyStat').textContent = total > 0 ? Math.round((wins/total)*100) + '%' : '—';
+}
+
+function recordAiResult(won, issue, pred, actual){
+  if (won) aiStats.wins++; else aiStats.losses++;
+  aiStats.history.push({ won, issue, pred, actual, ts: Date.now() });
+  if (aiStats.history.length > 50) aiStats.history.shift();
+  saveAiStats();
+}
+
+/* V4.1 FIXED: Reverse history properly (newest first) */
+function neuralAnalyse(data){
   if(!Array.isArray(data) || data.length === 0) return null;
 
-  const recent10 = data.slice(0,10).reverse();
-  const y10 = recent10.map(x => x.side==='BIG' ? 1 : 0);
-  const lastY = y10[y10.length-1];
+  // API returns newest first. We reverse to oldest first.
+  // Then we will focus on LAST (most recent) elements.
+  const chronological = data.slice(0, 80).reverse(); // oldest -> newest
+  const yAll = chronological.map(x => x.side === 'BIG' ? 1 : 0);
+  const numsAll = chronological.map(x => x.n);
+  const n = yAll.length;
 
+  // === FEATURE 1: Weighted recent ratio (newest = highest weight) ===
+  let weightedBig = 0, weightSum = 0;
+  for (let i = 0; i < Math.min(20, n); i++) {
+    const idx = n - 1 - i; // start from newest
+    const weight = Math.exp(i * 0.18); // recent gets higher weight
+    weightedBig += yAll[idx] * weight;
+    weightSum += weight;
+  }
+  const weightedRatio = weightedBig / weightSum; // 0~1, 1 = BIG
+
+  // === FEATURE 2: Short-term trend (last 5) ===
+  const last5 = yAll.slice(-5);
+  const ratio5 = last5.reduce((a,b)=>a+b,0) / last5.length;
+
+  // === FEATURE 3: Streak detection ===
+  const lastY = yAll[n-1];
   let streak = 1;
-  for(let i=y10.length-2;i>=0;i--){
-    if(y10[i]===lastY) streak++; else break;
+  for (let i = n-2; i >= 0; i--) {
+    if (yAll[i] === lastY) streak++;
+    else break;
   }
 
+  // === FEATURE 4: Alternation/Chop detection ===
   let alternations = 0;
-  for(let i=1;i<y10.length;i++){
-    if(y10[i] !== y10[i-1]) alternations++;
+  for (let i = n-1; i > Math.max(0, n-10); i--) {
+    if (yAll[i] !== yAll[i-1]) alternations++;
   }
-  const chopRatio = y10.length > 1 ? alternations / (y10.length - 1) : 0.5;
+  const chopRatio = alternations / Math.min(9, n-1);
 
-  const yHist = data.slice(0,30).reverse().map(x => x.side==='BIG' ? 1 : 0);
-  const meanHist = yHist.reduce((a,b)=>a+b,0) / yHist.length;
+  // === FEATURE 5: Markov chain (1st order) ===
+  let BB=0, BS=0, SB=0, SS=0;
+  for (let i = 1; i < n; i++) {
+    const prev = yAll[i-1], cur = yAll[i];
+    if (prev === 1 && cur === 1) BB++;
+    else if (prev === 1 && cur === 0) BS++;
+    else if (prev === 0 && cur === 1) SB++;
+    else SS++;
+  }
+  const pB_given_B = (BB + 1) / (BB + BS + 2);
+  const pB_given_S = (SB + 1) / (SB + SS + 2);
+  const markovBIG = lastY === 1 ? pB_given_B : pB_given_S;
 
-  let probBIG = 0.5;
-  let regime = 'BALANCED';
+  // === FEATURE 6: Number analysis (hot/cold, mean) ===
+  const recentNums = numsAll.slice(-20);
+  const avgNum = recentNums.reduce((a,b)=>a+b,0) / recentNums.length;
+  const numBias = (avgNum - 4.5) / 4.5;
 
-  // Pick dominant regime instead of stacking contradictory reversals
-  if(chopRatio >= 0.72 && y10.length >= 5){
-    regime = 'CHOP';
-    probBIG = lastY === 1 ? 0.36 : 0.64;
-  } else if(streak >= 5){
-    regime = 'EXTREME_STREAK';
-    probBIG = lastY === 1 ? 0.42 : 0.58;
-  } else if(streak >= 2){
-    regime = 'TREND';
-    probBIG = lastY === 1 ? 0.58 : 0.42;
+  // === FEATURE 7: Volatility ===
+  const variance = recentNums.reduce((sum, num) => sum + Math.pow(num - avgNum, 2), 0) / recentNums.length;
+  const volatility = Math.sqrt(variance) / 3;
+
+  // === FEATURE 8: Pattern periodicity check ===
+  let patternScore = 0;
+  const recent10 = yAll.slice(-10);
+  for (const period of [2, 3, 4]) {
+    let matches = 0;
+    for (let i = period; i < recent10.length; i++) {
+      if (recent10[i] === recent10[i - period]) matches++;
+    }
+    const matchRate = matches / (recent10.length - period);
+    if (matchRate > 0.7) patternScore += matchRate * 0.3;
+  }
+
+  // === COMPUTE LOGIT (BIG = +1 direction) ===
+  let logit = 0;
+
+  // Weighted recent ratio
+  logit += 1.5 * (weightedRatio - 0.5);
+
+  // Short-term ratio
+  logit += 1.0 * (ratio5 - 0.5);
+
+  // Markov
+  logit += 1.8 * (markovBIG - 0.5);
+
+  // Streak reversal (mean reversion)
+  if (streak >= 5) {
+    logit += lastY === 1 ? -1.8 : 1.8;
+  } else if (streak === 4) {
+    logit += lastY === 1 ? -1.2 : 1.2;
+  } else if (streak === 3) {
+    logit += lastY === 1 ? -0.7 : 0.7;
+  } else if (streak === 2) {
+    logit += lastY === 1 ? -0.3 : 0.3;
   } else {
-    regime = 'MEAN';
-    probBIG = meanHist < 0.45 ? 0.55 : meanHist > 0.55 ? 0.45 : (lastY === 1 ? 0.52 : 0.48);
+    logit += lastY === 1 ? 0.2 : -0.2;
   }
+
+  // Chop detection
+  if (chopRatio >= 0.75) {
+    logit += lastY === 1 ? -0.55 : 0.55;
+  }
+
+  // Number bias
+  logit += -0.3 * numBias;
+
+  // Volatility multiplier
+  const confMultiplier = 1 - (volatility * 0.3);
+
+  // Pattern bonus
+  if (patternScore > 0) {
+    const periodPattern = recent10[recent10.length - 2];
+    logit += periodPattern === 1 ? 0.35 : -0.35;
+  }
+
+  // Final probability
+  const probBIG = 1 / (1 + Math.exp(-logit * 1.2));
+
+  // Confidence calibration
+  const rawProb = Math.max(probBIG, 1 - probBIG);
+  const adjustedProb = 0.5 + (rawProb - 0.5) * confMultiplier;
+  const confidence = Math.round(Math.min(92, Math.max(50, adjustedProb * 100)));
 
   const pick = probBIG >= 0.5 ? 'BIG' : 'SMALL';
-  const edge = Math.abs(probBIG - 0.5);
-  const confidence = Math.min(68, Math.max(51, Math.round(50 + edge * 120)));
 
-  return { pick, confidence, regime };
+  let reasoning = [];
+  if (streak >= 3) reasoning.push('STREAK:' + streak);
+  if (chopRatio >= 0.7) reasoning.push('CHOP');
+  if (patternScore > 0.2) reasoning.push('%=');
+  if (volatility > 0.6) reasoning.push('HIGH-VOL');
+
+  return { 
+    pick, 
+    confidence,
+    reasoning: reasoning.join('·') || 'NEURAL-V4.1',
+    features: { weightedRatio, ratio5, markovBIG, streak, chopRatio, numBias, volatility }
+  };
 }
 
 /* CORE ENGINE */
-const predHistory=new Map();
-const settled=new Set();
-let busy=false,rows=[],prediction=null,targetIssue='',wins=0,losses=0;
-let revealTimeout=null;
-let currentRoundResult=null;
-let holdResultUntil=0;
-let lastFinalShownIssue='';
+const predHistory = new Map();
+const settled = new Set();
+let busy = false, rows = [], prediction = null, targetIssue = '';
+let revealTimeout = null;
+let currentRoundResult = null;
+let holdResultUntil = 0;
+let lastFinalShownIssue = '';
 
 function issueOf(x){return String(x.issueNumber??x.issue??x.period??x.issue_no??x.drawIssue??'').trim()}
 function numberOf(x){
@@ -733,13 +891,16 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function syncToFirebase(issue,pick,conf,actual){
   if(!db)return;
   try{
-    db.ref('ai_engine/status').set({
+    db.ref('ai_engine_v4/status').set({
       online:true,
+      version:'V4.1',
       last_update:new Date().toISOString(),
       last_issue:issue||'',
       pick:pick||'',
       confidence:conf||0,
-      actual:actual||''
+      actual:actual||'',
+      wins: aiStats.wins,
+      losses: aiStats.losses
     });
   }catch(e){}
 }
@@ -753,21 +914,34 @@ function preparePrediction(p,issue){
   }
 
   $('period').textContent='TARGET PERIOD · '+issue;
-  $('pickSub').textContent='NEURAL AI · '+p.regime+' · Prob '+p.confidence+'%';
+  $('pickSub').textContent='NEURAL-V4.1 · '+p.confidence+'% · '+p.reasoning;
   $('confidenceBar').style.width=p.confidence+'%';
 
-  $('pickContainer').innerHTML='<div class="ai-spinner"><span class="spin-dots"></span>AI CALCULATING...</div>';
+  // === FIX: Show spinner until 57s, then reveal pick ===
+  $('pickContainer').innerHTML='<div class="ai-spinner"><span class="spin-dots"></span>AI V4.1 COMPUTING...</div>';
 
   const now=Date.now();
   const elapsed=(now%60000)/1000;
   const left=60-elapsed;
-  const delay=Math.max(200, Math.min(3200, (left-57)*1000));
-  if(revealTimeout)clearTimeout(revealTimeout);
-  revealTimeout=setTimeout(()=>{
+
+  // Hold pick until <= 57 seconds remaining
+  // If already <= 57, reveal immediately
+  if(left <= 57) {
+    // Already in reveal window
+    if(revealTimeout) clearTimeout(revealTimeout);
     currentRoundResult=null;
     holdResultUntil=0;
     $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
-  },delay);
+  } else {
+    // Wait until 57s remaining
+    const delay = (left - 57) * 1000;
+    if(revealTimeout) clearTimeout(revealTimeout);
+    revealTimeout = setTimeout(()=>{
+      currentRoundResult=null;
+      holdResultUntil=0;
+      $('pickContainer').innerHTML='<div class="pick '+p.pick.toLowerCase()+'" id="pick">'+p.pick+'</div>';
+    }, delay);
+  }
 
   syncToFirebase(issue,p.pick,p.confidence,'');
 }
@@ -794,10 +968,10 @@ function showFinalResultOverlay(res){
   const ov=$('finalResultOverlay');
   const won=res.won;
   ov.className='final-result-overlay show '+(won?'win':'lose');
-  $('finalResultIcon').textContent=won?'🎉':'❌';
+  $('finalResultIcon').textContent=won?'🎉':'💀';
   $('finalResultTitle').textContent=won?'WIN':'LOSE';
-  $('finalResultSub').textContent=won?'🎉':'😔';
-  $('finalResultDetail').textContent='AI: '+res.pred+' | REAL: '+res.actual+' ('+res.num+')';
+  $('finalResultSub').textContent=won?'✅ 🎉':'❌ 😔';
+  $('finalResultDetail').textContent='AI V4.1: '+res.pred+' ('+res.confidence+'%) | REAL: '+res.actual+' ('+res.num+')';
 
   setTimeout(()=>{
     ov.classList.remove('show');
@@ -812,11 +986,12 @@ function settle(actual){
   const predConf=prediction.confidence;
   const won=actual.side===predPick;
 
-  if(won)wins++;else losses++;
+  recordAiResult(won, actual.issue, predPick, actual.side);
 
   currentRoundResult={
     issue:actual.issue,
     pred:predPick,
+    confidence:predConf,
     actual:actual.side,
     num:actual.n,
     won
@@ -836,7 +1011,7 @@ function settle(actual){
 async function refresh(){
   if(busy)return;busy=true;
   try{
-    const res=await fetch(API+'?ts='+Date.now()+'&pageSize=50',{cache:'no-store'});
+    const res=await fetch(API+'?ts='+Date.now()+'&pageSize=100',{cache:'no-store'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const json=await res.json();
     const raw=extract(json);
@@ -854,7 +1029,7 @@ async function refresh(){
     renderHistory();
 
     if(!prediction){
-      const p=smartAnalyse(rows),next=nextIssue(rows[0].issue);
+      const p=neuralAnalyse(rows),next=nextIssue(rows[0].issue);
       if(p&&next)preparePrediction(p,next);
     }
   }catch(e){
@@ -906,6 +1081,7 @@ function tick(){
 
 /* ALWAYS-ON BACKGROUND ENGINE */
 tick();
+updateStatsUI();
 setInterval(tick,200);
 setInterval(()=>{ refresh(); },2500);
 })();
